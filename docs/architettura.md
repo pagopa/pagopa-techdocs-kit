@@ -226,4 +226,47 @@ integrazioni con lo stesso criterio (GitBook, sorgenti delle revisioni `.docx`).
    Materiale pronto il 2026-10-07: `contratto/AGENTS.md`, `knowledge/01` e `02`,
    `procedure/indice/`, `template/manuale/`, `tools/installa.py` e il
    repository di prova con la guida di validazione in
-   [`esempi/README.md`](../esempi/README.md).
+   [`esempi/README.md`](../esempi/README.md). Validato il 2026-10-07: tutti gli
+   scenari superati (riportato dall'utente).
+4. Estrarre il resto in blocchi, nell'ordine delle dipendenze, con commit e
+   scenari di validazione per ciascuno in `esempi/README.md`:
+   - ~~**Blocco 1 — fondamenta del processo**~~ (`6c88ce4`): knowledge di
+     processo, `dati/processo/1.0.toml`, template di stato, ticket e report,
+     tools `stato.py` e `registra.py`. Scenari B1–B4;
+   - ~~**Blocco 2 — creazione**~~ (`2291351`): `nuovo-manuale`,
+     `nuova-versione`, `aggiorna-ticket`, tools `crea.py` e `ticket.py`.
+     Scenari C1–C7;
+   - ~~**Blocco 3 — fasi editoriali**~~ (`29fb69b`): `gap-analysis`, `redigi`,
+     `knowledge/revisioni-docx.md`, `tools/oggi.py`. Scenari D1–D5;
+   - ~~**Blocco 4 — revisione e chiusura**~~ (`c00f152`): `avvia-revisione`,
+     `revisione`, `pubblicato-in-prod`, `valuta-conformita`,
+     `tools/estrai_docx.py`. Scenari E1–E7;
+   - **Blocco 5 — esportazione: da progettare** (sospeso il 2026-10-07).
+     Indicazioni dell'utente: la parte GitBook dell'origine (`esporta.py`,
+     repository annidato `_pubblicazione/`, `SUMMARY.md`) **si rimuove** e la
+     procedura si semplifica. Servono due cose: un **push verso GitHub,
+     configurabile**, e una **generazione HTML** per una versione leggibile e
+     condivisibile del manuale. Domande aperte prima di scrivere codice:
+     1. che cosa va su GitHub: il repository dei manuali (sorgenti), solo
+        l'HTML generato (es. repository o branch dedicato, GitHub Pages), o
+        entrambi; e dove vive la configurazione (remote, branch, destinazione);
+     2. forma dell'HTML: un file autonomo per manuale con indice navigabile,
+        un sito statico a più pagine, o un file per sezione (come
+        `genera_html.py` dell'origine, pensato per il copia-incolla in un
+        documento condiviso);
+     3. sintassi dei capitoli senza GitBook: Markdown standard (avvisi come
+        blockquote, `<details>`, mermaid) oppure tag `{% … %}` mantenuti. Se si
+        abbandonano i tag, vanno aggiornati `knowledge/revisioni-docx.md`
+        (reverse-mapping) e il template della gap analysis di revisione;
+     4. rendering: nessuna dipendenza (Markdown reso nel browser da librerie
+        incorporate nel file, funziona offline) oppure `pandoc` (e mermaid-cli)
+        richiesti su ogni macchina che genera, contro D9;
+     5. di conseguenza: se e come cambia il flusso delle revisioni stakeholder
+        (oggi `.docx` esportato da un documento condiviso, letto da
+        `estrai_docx.py`), e il destino di `preview.py`.
+     Resta da fare anche la procedura `esporta`, che nei documenti del kit è già
+     citata (ticket 16, contratto, `revisioni-docx.md`).
+5. Riscrivere il `README.md` del kit (installazione, creazione di un manuale,
+   processo con tutte le procedure) quando il blocco 5 è chiuso. Una bozza
+   scritta prima dei blocchi 1–4 è nel working tree, **non committata** e
+   superata.
