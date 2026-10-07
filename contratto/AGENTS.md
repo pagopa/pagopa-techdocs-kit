@@ -27,7 +27,7 @@ esempi riusabili, risposte rapide. Profilo completo del lettore:
 | `kit/knowledge/02-framework-techdocs.md` | Framework TechDocs (Diátaxis PagoPA): i 4 tipi, la bussola decisionale, regole e anti-pattern per tipo | Quando classifichi un contenuto o hai dubbi su che tipo di documento stai scrivendo |
 | `kit/knowledge/processo/griglia-conformita.md` | Rubrica di conformità (framework TechDocs + processo HITL): criteri, severità, calcolo del verdetto | Quando attesti la conformità di un manuale **già pubblicato** (procedura `valuta-conformita`, fase F4.5) |
 | `kit/knowledge/processo/hitl.md` | Processo HITL: fasi F0–F5 e attestazione di conformità F4.5, ruoli (Product PM, TDPM, SME, HTV, AI) e matrice RACI | Quando serve sapere **chi** decide, valida o approva un passaggio (governance, non contenuto) |
-| `kit/knowledge/processo/ticket-jira.md` | Ticket-tipo del ciclo di vita di un manuale, mappati su fasi e RACI | Quando si pianifica o si traccia il lavoro su un manuale a livello di progetto |
+| `kit/knowledge/processo/ticket-jira.md` | Come si traccia su JIRA il ciclo di un manuale: istanza, ticket ripetibili, gate, mappe RACI e stato, convenzioni | Quando si pianifica o si traccia il lavoro su un manuale a livello di progetto. L'elenco dei ticket è in `kit/template/ticket-jira.md` |
 | `<manuale>/_lavorazione/ticket-jira.md` | Istanza dei ticket del manuale, con la colonna `Stato` allineata alla board JIRA | Quando serve sapere **a che punto è** il lavoro (quale fase è in corso, quali gate sono chiusi). Sola lettura: la colonna `Stato` la aggiorna l'umano |
 
 Non caricare i file knowledge "per sicurezza": leggili quando servono alla
@@ -42,6 +42,36 @@ Agent Skills in `.agents/skills/`, generate dal kit. Si citano **per nome**
 Ogni procedura verifica da sé le proprie precondizioni. Anche quando una
 procedura sembra pertinente, **non passare mai alla fase successiva senza
 richiesta esplicita dell'utente**.
+
+## Stato dei manuali a inizio sessione
+
+Prima di lavorare su un manuale, esegui dalla radice del repository:
+
+```
+python3 kit/tools/stato.py
+```
+
+Per ogni manuale con `_lavorazione/ticket-jira.md` il tool legge la colonna
+`Stato` e verifica che l'artefatto di processo di ogni ticket concluso esista
+davvero, secondo la versione di processo dichiarata dal manuale. Come si usa il
+risultato:
+
+- **✅** ticket concluso e artefatto presente: quel materiale c'è, si può
+  partire da lì senza ricercarlo.
+- **❌** incoerenza — ticket dato per concluso ma artefatto assente, gate mai
+  creato su JIRA mentre i ticket successivi risultano conclusi, approvazioni
+  esterne dichiarate senza un ticket per ente: **segnalala all'utente e
+  fermati**. Non creare l'artefatto mancante, non creare il ticket, non
+  correggere la board, non riallineare `stato-manuale.md` d'iniziativa.
+- **➖** artefatto **ereditato** dalla versione precedente (solo nei manuali con
+  `evoluzione_da`): il file c'è, ma non prova nulla su questo ciclo. Non è
+  un'incoerenza; se serve l'evidenza, sta sul ticket JIRA.
+- **⏳** ticket in lavorazione: indica la fase in corso, non autorizza a
+  saltare i gate del processo a 3 fasi.
+- **🚫** ticket annullato: se è un gate, i ticket che ne dipendono restano
+  scoperti.
+
+Se l'ambiente esegue il tool da sé all'avvio, non serve ripeterlo.
 
 ## Framework di riferimento: TechDocs
 
@@ -151,17 +181,20 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
 - `_lavorazione/` — artefatti di processo: gap analysis, indici, decisioni SME.
   - `_lavorazione/stato-manuale.md` — **identità** (prodotto / manuale / versione)
     e **ciclo di vita** del manuale (`redazione` → `in-revisione` →
-    `pubblicato-in-prod`), più il registro delle iterazioni di revisione e la
-    dichiarazione degli **stakeholder esterni** (`approvazioni_esterne`).
-    Aggiornato dalle procedure `avvia-revisione` e `pubblicato-in-prod`; letto
-    da `valuta-conformita`. Vedi `kit/knowledge/processo/griglia-conformita.md`.
+    `pubblicato-in-prod`), più il registro delle iterazioni di revisione, la
+    versione di **processo** seguita e la dichiarazione degli **stakeholder
+    esterni** (`approvazioni_esterne`). Stato, date, «Ciclo di vita» e registro
+    si scrivono **solo** con `kit/tools/registra.py`, che usa la data di sistema
+    e rifiuta le transizioni non ammesse. Vedi
+    `kit/knowledge/processo/griglia-conformita.md`.
   - `_lavorazione/conformita/` — report prodotti da `valuta-conformita`.
   - `_lavorazione/ticket-jira.md` — elenco dei ticket JIRA del ciclo HITL,
     generato da `nuovo-manuale` o `nuova-versione`. La colonna `Stato`
     rispecchia gli stati reali della board: **la aggiorna l'umano, l'AI la
     legge** per valutare l'avanzamento. In caso di divergenza con
     `stato-manuale.md`, prevale la board e la divergenza va segnalata. La
-    colonna `Stato` e la «Legenda stati della board» **non si modificano mai**.
+    colonna `Stato` e la «Legenda stati della board» **non si modificano mai**:
+    sono input umani.
 - `01..05/` — capitoli pubblicabili. Scrivere qui SOLO in Fase 3.
 
 Gap analysis, domande aperte e proposte di indice vanno SEMPRE in
@@ -181,6 +214,8 @@ Gap analysis, domande aperte e proposte di indice vanno SEMPRE in
    Chiudi ogni output di fase con il blocco di tracciabilità (01, §8).
 4. **Forma allocutiva impersonale** nei manuali, salvo dove il committente
    indica espressamente diversamente. Dettagli: 01, §5.
-5. **Accuratezza > velocità e creatività.** Nel dubbio, formula una domanda in
+5. **Date reali.** Ogni data che scrivi (nomi di file, registri, ciclo di vita)
+   è la data di sistema, mai dedotta o inventata.
+6. **Accuratezza > velocità e creatività.** Nel dubbio, formula una domanda in
    Fase 1 invece di assumere in Fase 3. Per numeri e statistiche, mostra i
    calcoli; per risposte complesse, esplicita il ragionamento passo-passo.

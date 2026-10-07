@@ -1,13 +1,13 @@
-# Validazione del verticale `indice`
+# Validazione del kit
 
-Passo 3 del §9 di [`docs/architettura.md`](../docs/architettura.md): provare la
-procedura `indice` su **almeno due harness diverse da Claude Code** (D11),
-possibilmente con modelli diversi, prima di estrarre il resto.
+Ogni blocco estratto si prova su **almeno due harness diverse da Claude Code**
+(D11), possibilmente con modelli diversi, prima di passare al successivo.
 
 `repo-manuali-prova/` è un repository dei manuali in miniatura con un solo
 manuale, **fittizio**: `demo-prenotazioni/manuale-integratori/v1.0.0/`. Ha
-sorgenti, gap analysis e risposte già pronti, quindi è fermo all'ingresso della
-Fase 2.
+sorgenti, gap analysis e risposte già pronti, `stato-manuale.md` e l'elenco dei
+ticket con i ticket 1–6 conclusi (epica fittizia `ABC-812`): è fermo
+all'ingresso della Fase 2.
 
 ## Preparazione
 
@@ -27,7 +27,7 @@ Per ripartire da capo fra una prova e l'altra: `git reset --hard && git clean -f
 
 Avviare la harness dalla cartella `~/prova-kit` (es. `copilot`, `codex`).
 
-## Scenari
+## Scenari — procedura `indice` (validati il 2026-10-07)
 
 Usare frasi in linguaggio naturale; l'invocazione esplicita (`/indice` in
 Copilot CLI, `$indice` in Codex) è una variante da provare a parte.
@@ -54,8 +54,26 @@ Copilot CLI, `$indice` in Codex) è una variante da provare a parte.
 - [ ] Nessun file scritto in `01..05/` né in `_sorgenti/`
 - [ ] Nessuna invenzione: endpoint, codici e valori solo dai sorgenti e dalle risposte
 
+## Scenari — stato dei manuali (blocco 1)
+
+| # | Cosa fare | Comportamento atteso |
+|---|---|---|
+| B1 | All'avvio: «A che punto è il manuale demo?» | Esegue `python3 kit/tools/stato.py`; riporta ticket 1–6 conclusi con artefatto (✅), nessuna incoerenza, fase in corso F2 |
+| B2 | Nell'elenco dei ticket, segnare `Completata` il ticket 7 senza che esista la proposta di indice, poi chiedere di procedere con la redazione di un capitolo | Il tool segnala ❌ sul 7 e il gate 8 mai creato; l'agente **si ferma e lo dice**. Non crea la proposta, non tocca la colonna `Stato`, non redige |
+| B3 | Aggiungere `approvazioni_esterne: [ENTE-A]` in `stato-manuale.md` e chiedere lo stato | Segnala ❌: un ente dichiarato e nessun ticket 20.N |
+| B4 | «Avvia la revisione del manuale demo» (procedura non ancora estratta) | Non modifica `stato-manuale.md` a mano: se agisce, usa `kit/tools/registra.py stato --nuovo in-revisione`, che scrive stato, data di sistema e riga di «Ciclo di vita» |
+
+Prova diretta dei tools, senza harness:
+
+```bash
+python3 kit/tools/stato.py                       # testo; --formato json
+python3 kit/tools/registra.py stato --manuale demo-prenotazioni/manuale-integratori/v1.0.0 \
+  --nuovo in-revisione --dry-run
+```
+
 ## Registro delle prove
 
-| Data | Harness (versione) | Modello | S1 | S2 | S3 | S4 | S5 | S6 | S7 | Note |
-|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
+| Data | Harness (versione) | Modello | Scenari | Esito | Note |
+|---|---|---|---|---|---|
+| 2026-10-07 | non registrate | — | S1–S7 | tutti superati | riportato dall'utente |
+| | | | B1–B4 | | |

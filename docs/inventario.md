@@ -40,7 +40,7 @@
 
 | File | Righe | Dest. | Cosa ne esce |
 |---|---|---|---|
-| `.claude/hooks/stato-ticket.py` | 460 | **S** + **D** + A | Logica → `tools/stato`. Le costanti di processo → `dati/processo/1.0.yaml`: `GATE`, `GATE_OPZIONALI` (21.5.N), `ARTEFATTI` (mappa ticket → artefatto), `EREDITATI`, `CONCLUSI_DI_DEFAULT`, `ANNULLATI_DI_DEFAULT`. Radice da `CLAUDE_PROJECT_DIR` → argomento. L'aggancio `SessionStart` → adapter. I commenti che raccontano la storia («dalla v1.7 il 20 non è più qui») non entrano. |
+| `.claude/hooks/stato-ticket.py` | 460 | **S** + **D** + A | Logica → `tools/stato`. Le costanti di processo → `dati/processo/1.0.toml`: `GATE`, `GATE_OPZIONALI` (21.5.N), `ARTEFATTI` (mappa ticket → artefatto), `EREDITATI`, `CONCLUSI_DI_DEFAULT`, `ANNULLATI_DI_DEFAULT`. Radice da `CLAUDE_PROJECT_DIR` → argomento. L'aggancio `SessionStart` → adapter. I commenti che raccontano la storia («dalla v1.7 il 20 non è più qui») non entrano. |
 | `esporta.py` | 198 | **S** | `tools/esporta`. Radice da `__file__` → argomento; `_pubblicazione/` è nel repository dei manuali. Il bug GitBook noto si risolve nel kit, non si eredita. |
 | `genera_html.py` | 361 | **S** | `tools/genera-html`. Dipendenze esterne: `pandoc`, `npx @mermaid-js/mermaid-cli`. È la **fonte di verità** del reverse-mapping usato da `revisione`/`redigi` (§3). |
 | `preview.py` | 495 | **S** | `tools/preview`. Oltre ai manuali, rende navigabili `knowledge/` e `_template-manuale/`: nel nuovo assetto servono **due radici** (manuali e kit). `find_manuals()` è la stessa scoperta di `/contesto`: candidata a modulo comune dei tools. |
@@ -81,7 +81,7 @@ primo candidato a un tool condiviso, insieme alla riga del «Ciclo di vita»
 | `knowledge/03-griglia-conformita.md` | 182 | **K** (`processo/`) | Distillato; le procedure si citano per nome (D11). |
 | `knowledge/04-Processo-HITL.md` | 206 | **K** (`processo/`) | Distillato: diventa la **versione 1.0** del processo del kit (D8). Non entrano lo «Storico delle versioni», le note di rinumerazione («fino alla v1.6 era F3.5») e i punti aperti. |
 | `knowledge/_template-report-conformita.md` | 78 | **T** | Distillato. |
-| `knowledge/_template-ticket-jira.md` | 887 | **T** + **D** + K | Si scompone direttamente (§5.1): **dati** (ticket-tipo, gate, mappa ticket → RACI, mappa ticket → stato) → `dati/processo/1.0.yaml`; istruzioni d'uso (epica, stato di avanzamento, legenda, cicli di prima e nuova versione) → `knowledge/processo/`; testo dei ticket da istanziare → `template/`. Non entrano la cronologia 3.5–3.7, `DPC-750` come evidenza, la «decisione del committente del 2026-07-30», le divergenze motivate dalla RACI. |
+| `knowledge/_template-ticket-jira.md` | 887 | **T** + **D** + K | Si scompone direttamente (§5.1): **dati** (ticket-tipo, gate, mappa ticket → RACI, mappa ticket → stato) → `dati/processo/1.0.toml`; istruzioni d'uso (epica, stato di avanzamento, legenda, cicli di prima e nuova versione) → `knowledge/processo/`; testo dei ticket da istanziare → `template/`. Non entrano la cronologia 3.5–3.7, `DPC-750` come evidenza, la «decisione del committente del 2026-07-30», le divergenze motivate dalla RACI. |
 | `_template-manuale/` (versionato) | 6 file | **T** | `00-indice.md` e le cartelle `01..05` con `.gitkeep`. |
 | `_template-manuale/_lavorazione/`, `_sorgenti/` | 4 file | **T** | `stato-manuale.md` (frontmatter dell'identità, di `evoluzione_da` e, nuovo, di `processo`), `_TEMPLATE-gap-analysis.md`, `_TEMPLATE-revisione.md`, `.gitkeep`. Nell'origine non sono versionati: si leggono dal disco. Il riferimento a `/pubblica`, comando che non esiste, non entra. |
 
@@ -93,7 +93,7 @@ primo candidato a un tool condiviso, insieme alla riga del «Ciclo di vita»
 | `nuova-versione.md`, «Che cosa si eredita e che cosa riparte da zero» | Regole di eredità fra versioni (anche per l'epica) | `knowledge/processo/` (regole) + `dati/` (elenco degli elementi copiati, letto da `tools/`) |
 | `nuovo-manuale.md`, «Regole» | Derivazione degli slug, semver, epica obbligatoria | Regole in `AGENTS.md`, applicazione in `tools/` |
 | `contesto.md`, «Manuali non registrati», «Cartelle fuori convenzione» | Come trattare cartelle fuori schema | `knowledge/` o `AGENTS.md`; la rilevazione in `tools/` |
-| `stato-ticket.py`, costanti | Gate, gate opzionali, mappa ticket → artefatto, ticket ereditati | `dati/processo/1.0.yaml` (D8) |
+| `stato-ticket.py`, costanti | Gate, gate opzionali, mappa ticket → artefatto, ticket ereditati | `dati/processo/1.0.toml` (D8) |
 
 ## 4. Incoerenze dell'origine e regola adottata nel kit
 
@@ -120,7 +120,7 @@ nell'origine restano com'è (D3).
    scompone subito in dati, knowledge e template (§2.4), e il testo del ticket da
    istanziare legge gate e numerazione dai dati. Proposta: il template resta
    Markdown scritto a mano, con un controllo che verifica che numeri e gate
-   coincidano con `dati/processo/1.0.yaml`; generarlo dai dati è un
+   coincidano con `dati/processo/1.0.toml`; generarlo dai dati è un
    miglioramento successivo.
 2. ~~Convenzione per nominare le procedure~~ → D11 (d): per nome, senza
    sintassi d'invocazione.
