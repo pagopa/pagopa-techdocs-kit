@@ -63,9 +63,9 @@ ticket dichiara la riga RACI che lo governa e i criteri di conformità
 ### Ticket ripetibili
 
 - **17 e 18** — una coppia per ogni iterazione di revisione, come da «Registro
-  iterazioni di revisione» in `stato-manuale.md`. Ogni iterazione aggiunge
-  **due righe** al riepilogo (`17.1`/`18.1`, `17.2`/`18.2`, …), ciascuna con il
-  proprio `Stato`: la coppia non si riusa sovrascrivendo lo stato precedente,
+  iterazioni di revisione» in `stato-manuale.md`. L'istanza nasce con la prima
+  coppia (`17.1`/`18.1`); ogni iterazione successiva aggiunge **due righe**
+  (`17.2`/`18.2`, …), ciascuna con il proprio `Stato`: la coppia non si riusa sovrascrivendo lo stato precedente,
   altrimenti lo storico delle iterazioni si perde. Dopo l'ultima iterazione si
   procede con il 19.
 - **20.N** — **un ticket per ogni ente** dichiarato in `approvazioni_esterne`,
@@ -73,7 +73,11 @@ ticket dichiara la riga RACI che lo governa e i criteri di conformità
   nel titolo. Non si accorpano più enti in un solo ticket: ogni approvazione è
   un atto distinto, con una sua data e una sua evidenza. Quando gli enti sono
   dichiarati, la riga generica `20.N` del riepilogo si sostituisce con una riga
-  per ente; se non ce ne sono, la riga si elimina.
+  per ente; se il kick-off dichiara che non ce ne sono, la riga si elimina.
+- **25** — la remediation si crea su JIRA **solo** con verdetto di conformità 🔴.
+
+Queste modifiche all'elenco si fanno con `kit/tools/ticket.py` (`enti`,
+`iterazione`), non a mano.
 
 ## Ruoli
 

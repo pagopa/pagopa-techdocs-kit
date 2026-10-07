@@ -69,6 +69,7 @@ approvazioni_esterne: []
 | Evento | Data | Attore / Nota |
 | --- | --- | --- |
 | Creazione manuale | 2026-10-07 | nuovo-manuale |
+| Generazione elenco ticket JIRA | 2026-10-07 | nuovo-manuale |
 
 ## Registro iterazioni di revisione
 

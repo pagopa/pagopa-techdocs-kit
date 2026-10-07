@@ -208,3 +208,72 @@ def righe_tabella(righe: list[str], da: int) -> list[list[str]]:
             continue
         out.append(celle)
     return out
+
+
+# --- identità di un manuale -------------------------------------------------
+
+CHIAVE_JIRA = re.compile(r"[A-Z][A-Z0-9_]*-\d+")
+NOME_CARTELLA = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+# Parole che non entrano nello slug di un manuale («Manuale per gli
+# Integratori» → manuale-integratori).
+_VUOTE = {
+    "il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una",
+    "di", "del", "dello", "della", "dei", "degli", "delle", "dell",
+    "a", "al", "allo", "alla", "ai", "agli", "alle", "all",
+    "da", "dal", "dallo", "dalla", "dai", "dagli", "dalle", "dall",
+    "in", "nel", "nello", "nella", "nei", "negli", "nelle", "nell",
+    "con", "su", "sul", "sullo", "sulla", "sui", "sugli", "sulle", "sull",
+    "per", "tra", "fra", "e", "ed",
+}
+
+
+def kebab(testo: str) -> str:
+    import unicodedata
+    senza_accenti = unicodedata.normalize("NFKD", testo).encode("ascii", "ignore").decode()
+    return "-".join(re.findall(r"[a-z0-9]+", senza_accenti.lower()))
+
+
+def slug_prodotto(nome: str) -> str:
+    return kebab(nome)
+
+
+def slug_manuale(titolo: str) -> str:
+    parole = [p for p in kebab(titolo).split("-") if p and p not in _VUOTE]
+    if not parole or parole[0] != "manuale":
+        parole.insert(0, "manuale")
+    return "-".join(parole)
+
+
+def normalizza_versione(dichiarata: str) -> str:
+    """`v2` → `v2.0.0`, `1.2` → `v1.2.0`: forma, non deduzione del numero."""
+    m = re.fullmatch(r"v?(\d+)(?:\.(\d+))?(?:\.(\d+))?", dichiarata.strip())
+    if not m:
+        raise ErroreKit(f"versione non valida: {dichiarata!r} (attesa vMAJOR.MINOR.PATCH)")
+    return "v" + ".".join(c or "0" for c in m.groups())
+
+
+def numeri_versione(versione: str) -> tuple[int, ...]:
+    """Confronto numerico per componente: v1.10.0 > v1.9.0."""
+    parti = [int(x) for x in versione.lstrip("v").split(".")]
+    return tuple(parti + [0] * (3 - len(parti)))
+
+
+def epica_di(manuale: Path) -> tuple[str, str] | None:
+    """(chiave, titolo) dell'epica dichiarata nell'istanza dei ticket, se risolta."""
+    testo = leggi(manuale / "_lavorazione" / "ticket-jira.md")
+    m = re.search(r"^\|\s*\*\*Epica\*\*\s*\|\s*`?([^|`]+?)`?\s*\|", testo, re.MULTILINE)
+    if not m:
+        return None
+    voce = m.group(1).strip()
+    km = re.match(rf"({CHIAVE_JIRA.pattern})\s*-\s*(.+)$", voce)
+    return (km.group(1), km.group(2).strip()) if km else None
+
+
+def istanzia(testo: str, valori: dict[str, str]) -> str:
+    for chiave, v in valori.items():
+        testo = testo.replace("{{" + chiave + "}}", v)
+    residui = sorted(set(re.findall(r"\{\{(\w+)\}\}", testo)))
+    if residui:
+        raise ErroreKit(f"segnaposto non risolti: {', '.join(residui)}")
+    return testo
