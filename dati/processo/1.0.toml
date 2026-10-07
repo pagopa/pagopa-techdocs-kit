@@ -28,6 +28,10 @@ gate_per_ente = 20
 # Ticket che si ripetono a ogni iterazione di revisione (17.1/18.1, …).
 ripetibili = [17, 18]
 
+# Ticket da creare su JIRA solo se si verifica la condizione (25: verdetto di
+# conformità 🔴). Finché non si verifica restano nell'elenco, non sulla board.
+condizionali = [25]
+
 # Ticket il cui artefatto, in una nuova versione, è ereditato dalla precedente:
 # la verifica di esistenza passa sempre e non prova il lavoro del ciclo.
 ereditati = [2, 3, 4, 9, 10, 11, 12, 13]

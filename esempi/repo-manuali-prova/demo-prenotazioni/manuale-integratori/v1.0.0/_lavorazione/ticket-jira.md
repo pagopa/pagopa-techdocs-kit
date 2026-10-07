@@ -8,6 +8,7 @@
 | **Percorso** | `demo-prenotazioni/manuale-integratori/v1.0.0/` |
 | **Prefisso ticket** | `[Manuale per gli Integratori v1.0.0]` |
 | **Epica** | `ABC-812 - Documentazione Tecnica Demo Prenotazioni` |
+| **Ciclo** | prima versione |
 | **Processo** | 1.0 |
 | **Generato il** | 2026-10-07 |
 
@@ -20,6 +21,9 @@
 > - L'**epica esiste già** ed è quella indicata sopra: i ticket vi si agganciano,
 >   non se ne crea una seconda.
 > - La colonna `Stato` la aggiorna l'umano, con gli stati reali della board.
+> - Il ticket 25 si crea solo con verdetto di conformità 🔴; le righe 20.N si
+>   sostituiscono con una riga per ente dichiarato (o si eliminano, se non ce ne
+>   sono); ogni nuova iterazione di revisione aggiunge una coppia 17.k/18.k.
 
 ---
 
@@ -78,8 +82,8 @@ la cosa va sollevata.
 | 14 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #14 Autocontrollo editoriale e chiusura dei [Da verificare]` | — | F3 | Task | HTV | HTV | 9–13 |
 | 15 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #15 Apertura della fase di revisione` | — | F3 | Task | HTV | HTV | 14 |
 | 16 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #16 Esportazione per verifica e revisione` | — | F3 | Task | HTV | HTV | 15 |
-| 17 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #17 Revisione tecnica di accuratezza SME — iterazione N` | — | F3 | Task | SME | HTV | 16 |
-| 18 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #18 Recepimento revisione — iterazione N` | — | F3 | Task | AI | HTV | 17 |
+| 17.1 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #17.1 Revisione tecnica di accuratezza SME — iterazione 1` | — | F3 | Task | SME | HTV | 16 |
+| 18.1 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #18.1 Recepimento revisione — iterazione 1` | — | F3 | Task | AI | HTV | 17.1 |
 | 19 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #19 Revisione standard editoriali e di piattaforma` | — | F3 | Task | TDPM | HTV | 18 |
 | 20.N | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #20.N Approvazione stakeholder esterno — <ENTE>` *(uno per ente dichiarato in #01; nessuno se non ce ne sono)* | — | F3.7 | Task | HTV | Product PM | 19 |
 | 21 | `ABC-XXX - [Manuale per gli Integratori v1.0.0] #21 Approvazione finale` | — | F4 | Task | Product PM | Product PM | 19, **tutti** i 20.N |

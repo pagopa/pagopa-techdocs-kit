@@ -68,7 +68,7 @@ approvazioni_esterne: []
 
 | Evento | Data | Attore / Nota |
 | --- | --- | --- |
-| Creazione manuale | {{data}} | {{origine}} |
+| {{evento_creazione}} | {{data}} | {{origine}} |
 
 ## Registro iterazioni di revisione
 
