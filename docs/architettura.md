@@ -93,7 +93,9 @@ Struttura di massima (ipotesi, da raffinare):
 
 ```
 pagopa-techdocs-kit/
-  AGENTS.md          contratto (ex CLAUDE.md, senza riferimenti a una harness)
+  AGENTS.md          istruzioni per chi lavora SUL kit (non il contratto)
+  contratto/         AGENTS.md dei repository dei manuali: copiato da
+                     tools/installa alla loro radice, percorsi kit/…
   knowledge/         ciò che è vero: stile, TechDocs, griglia, processo HITL
   procedure/         come si fa: una Agent Skill per flusso, procedure/<nome>/SKILL.md
                      (gap-analysis, indice, redigi, revisione, nuovo-manuale,
@@ -203,3 +205,7 @@ integrazioni con lo stesso criterio (GitBook, sorgenti delle revisioni `.docx`).
    semplice, es. `indice`) e validarlo su **almeno due harness diverse da
    Claude Code** (es. Copilot CLI, già autenticata con l'MCP Atlassian, e
    Codex), possibilmente con modelli diversi, prima di estrarre il resto.
+   Materiale pronto il 2026-10-07: `contratto/AGENTS.md`, `knowledge/01` e `02`,
+   `procedure/indice/`, `template/manuale/`, `tools/installa.py` e il
+   repository di prova con la guida di validazione in
+   [`esempi/README.md`](../esempi/README.md).
