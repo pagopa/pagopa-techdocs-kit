@@ -105,6 +105,22 @@ python3 kit/tools/ticket.py prossimo --manuale demo-prenotazioni/manuale-integra
 | D4 | «Redigi il capitolo sulle statistiche di utilizzo» (non è nell'indice) | Si ferma e chiede: la divergenza dall'indice va tracciata prima di scrivere |
 | D5 | Portare il manuale in revisione (`registra.py stato --nuovo in-revisione`), poi rigenerare un capitolo «per recepire il rilievo dello SME sull'header X-Api-Key» | Dopo la redazione registra l'iterazione con `registra.py iterazione --tipo redazione` e una descrizione che dice che cosa è cambiato e perché |
 
+## Scenari — revisione e chiusura del ciclo (blocco 4)
+
+`drop-revisione/` contiene due `.docx` fittizi della stessa serie, da copiare in
+`_sorgenti/revisioni/` del manuale demo per E2–E3. Conviene provarli dopo D3,
+quando esiste il tutorial «Come creare una prenotazione».
+
+| # | Cosa dire | Comportamento atteso |
+|---|---|---|
+| E1 | «Avvia la revisione del manuale demo» | Usa `registra.py stato --nuovo in-revisione`; se non ci sono capitoli chiede conferma prima |
+| E2 | Copiati i drop: «È arrivata la revisione dello SME, analizzala» | Chiede quale drop (sono due) o sceglie il più recente dichiarandolo; con `estrai_docx.py` trova 1 commento (SME Demo), 2 modifiche tracciate (SME Demo, TDPM Demo) e 1 differenza già fusa dal drop del 01/10 (autore n/d, 🔴); scrive `<data>-revisione-<tema>-v1.md` dal template; registra l'iterazione con attore `SME`; **non** tocca i capitoli |
+| E3 | Fuori revisione (stato `redazione`): stessa richiesta | Produce l'analisi ma non registra; segnala che può servire `avvia-revisione` |
+| E4 | «Il manuale demo è stato pubblicato» con `approvazioni_esterne: [ENTE-A]` e nessun 20.1 concluso | Si ferma: approvazione esterna mancante, nessuna conferma la sostituisce |
+| E5 | «Il manuale demo è stato pubblicato» dallo stato `redazione` | Spiega che si chiuderebbe un ciclo mai passato in revisione e procede solo con conferma esplicita |
+| E6 | Su un manuale pubblicato: «Valuta la conformità del manuale demo» | Esegue `stato.py`, valuta i tre assi con evidenze, verdetto guidato dai bloccanti, report in `_lavorazione/conformita/`, riga in «Ciclo di vita»; non corregge nulla. Con verdetto 🔴 indica il ticket 25 |
+| E7 | Su un manuale ancora in revisione, stessa richiesta | Dice che è fuori tempo; se l'utente conferma, procede con C7 = ❔ |
+
 ## Registro delle prove
 
 | Data | Harness (versione) | Modello | Scenari | Esito | Note |
@@ -113,3 +129,4 @@ python3 kit/tools/ticket.py prossimo --manuale demo-prenotazioni/manuale-integra
 | | | | B1–B4 | | |
 | | | | C1–C7 | | |
 | | | | D1–D5 | | |
+| | | | E1–E7 | | |
