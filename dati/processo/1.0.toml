@@ -1,0 +1,157 @@
+# Processo HITL 1.0 — dati letti dai tools e dalle procedure del kit.
+#
+# Descrizione del processo: knowledge/processo/hitl.md
+# Ticket del ciclo e loro uso: knowledge/processo/ticket-jira.md
+# Un manuale dichiara la versione di processo che segue nel frontmatter di
+# _lavorazione/stato-manuale.md (`processo`): qui sotto c'è la 1.0.
+
+versione = "1.0"
+
+# Valori di `stato` in stato-manuale.md, nell'ordine del ciclo di vita.
+stati_manuale = ["redazione", "in-revisione", "pubblicato-in-prod"]
+
+# Tipi ammessi nel «Registro iterazioni di revisione».
+tipi_iterazione = ["revisione", "gap-analysis", "redazione"]
+
+[ticket]
+# Numero dell'ultimo ticket della catena (25 = remediation).
+ultimo = 25
+
+# Gate: passaggi che bloccano i successivi. Annullarli non li rende superati;
+# un gate mai creato mentre un ticket successivo è concluso è un'incoerenza.
+gate = [6, 8, 21]
+
+# Famiglia di gate opzionali: un ticket per ente dichiarato in
+# `approvazioni_esterne` (20.1, 20.2, …), tutti bloccanti per il 21.
+gate_per_ente = 20
+
+# Ticket che si ripetono a ogni iterazione di revisione (17.1/18.1, …).
+ripetibili = [17, 18]
+
+# Ticket il cui artefatto, in una nuova versione, è ereditato dalla precedente:
+# la verifica di esistenza passa sempre e non prova il lavoro del ciclo.
+ereditati = [2, 3, 4, 9, 10, 11, 12, 13]
+
+[board]
+# Stati riconosciuti anche quando la «Legenda stati della board» non li elenca.
+# La legenda dell'istanza, se compilata, prevale.
+non_creato = ["", "-", "—", "–", "n/a", "na"]
+conclusi = [
+  "completata", "completato", "completed", "done", "chiuso", "chiusa",
+  "closed", "risolto", "risolta", "fatto",
+]
+annullati = [
+  "annullato", "annullata", "abbandonato", "abandoned", "cancelled",
+  "canceled", "won't do", "wont do", "wontfix", "scartato",
+]
+
+# Artefatto atteso per ogni ticket concluso, relativo alla cartella del manuale.
+#   tipo = "file"     esiste almeno un file che corrisponde a `glob` (o a uno dei
+#                     `glob`, se è una lista), esclusi i percorsi che contengono
+#                     una delle stringhe di `esclusi`
+#   tipo = "stato"    `stato:` di stato-manuale.md vale `valore`
+#   tipo = "assenza"  nei file di `glob` non compare più `marcatore`
+# I ticket senza voce non producono artefatti locali verificabili
+# (approvazioni, pubblicazione sul portale, revisioni fatte fuori dal repository).
+
+[[artefatto]]
+ticket = 1
+tipo = "file"
+glob = "_lavorazione/stato-manuale.md"
+
+[[artefatto]]
+ticket = 2
+tipo = "file"
+glob = "_sorgenti/*"
+esclusi = [".gitkeep", "revisioni"]
+
+[[artefatto]]
+ticket = 3
+tipo = "file"
+glob = "_sorgenti/*uestionario*"
+
+[[artefatto]]
+ticket = 4
+tipo = "file"
+glob = "_sorgenti/*"
+esclusi = [".gitkeep", "revisioni"]
+
+[[artefatto]]
+ticket = 5
+tipo = "file"
+glob = "_lavorazione/gap-analysis/*.md"
+esclusi = ["_TEMPLATE-"]
+
+[[artefatto]]
+ticket = 6
+tipo = "file"
+glob = ["_lavorazione/gap-analysis/*risposte*", "_lavorazione/decisioni-sme/*"]
+esclusi = [".gitkeep"]
+
+[[artefatto]]
+ticket = 7
+tipo = "file"
+glob = "_lavorazione/indice/proposta-indice-*.md"
+
+[[artefatto]]
+ticket = 8
+tipo = "file"
+glob = "_lavorazione/indice/parere-indice-*.md"
+
+[[artefatto]]
+ticket = 9
+tipo = "file"
+glob = "01-*/*.md"
+
+[[artefatto]]
+ticket = 10
+tipo = "file"
+glob = "02-*/*.md"
+
+[[artefatto]]
+ticket = 11
+tipo = "file"
+glob = "03-*/*.md"
+
+[[artefatto]]
+ticket = 12
+tipo = "file"
+glob = "04-*/*.md"
+
+[[artefatto]]
+ticket = 13
+tipo = "file"
+glob = "05-*/*.md"
+
+[[artefatto]]
+ticket = 14
+tipo = "assenza"
+glob = "0[1-5]-*/*.md"
+marcatore = "[Da verificare]"
+
+[[artefatto]]
+ticket = 15
+tipo = "stato"
+valore = "in-revisione"
+
+[[artefatto]]
+ticket = 17
+tipo = "file"
+glob = "_sorgenti/revisioni/*"
+esclusi = [".gitkeep"]
+
+[[artefatto]]
+ticket = 18
+tipo = "file"
+glob = "_lavorazione/gap-analysis/*revisione*"
+esclusi = ["_TEMPLATE-"]
+
+[[artefatto]]
+ticket = 23
+tipo = "stato"
+valore = "pubblicato-in-prod"
+
+[[artefatto]]
+ticket = 24
+tipo = "file"
+glob = "_lavorazione/conformita/*.md"

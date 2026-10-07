@@ -1,4 +1,4 @@
-# <Nome manuale> — Indice
+# {{manuale}} — Indice
 
 > Punto d'ingresso del manuale. Aggiornato dalla Fase 2.
 > Stato: bozza iniziale.

@@ -1,4 +1,4 @@
-# <Nome manuale> — Indice
+# Manuale per gli Integratori — Indice
 
 > Punto d'ingresso del manuale. Aggiornato dalla Fase 2.
 > Stato: bozza iniziale.

@@ -30,9 +30,9 @@ i manuali già in lavorazione (D5, D10).
 | D5 | **Tutto entra nel kit — knowledge, processo HITL e procedure — distillato**: si porta la regola in vigore, scritta come se fosse sempre stata così. Non entrano: storico delle versioni e cronologie (es. «Storico delle versioni» di `04`, versioni 3.5–3.7 del template ticket), note di transizione («fino alla v1.6 era F3.5», «i ticket già aperti non si rinominano»), punti aperti e divergenze motivate, riferimenti a manuali, epiche e decisioni di questo workspace (`DPC-750`, cartelle `v1.0` «legacy valide»). Restano i **casi generali** che ogni adottante incontra, riscritti in forma generale (es. nuova versione di un manuale nato fuori dal processo). Fra due fonti incoerenti si sceglie la regola giusta, senza annotare la divergenza. La parità perfetta con l'origine **non è un obiettivo**. | Il kit è uno strato nuovo e indipendente: portarsi dietro revisioni, incertezze e chiarimenti lo legherebbe alla lavorazione attuale. |
 | D6 | **Integrazioni esterne tramite la harness** (es. Jira via MCP Atlassian), non tramite tools del kit con credenziali proprie. Le procedure dichiarano la **capacità** richiesta (es. «scrittura su Jira»), non i nomi dei tool MCP, che variano per prefisso da una harness all'altra. Riferimento operativo: GitHub Copilot CLI è già autenticata con l'MCP Atlassian. | Il kit non gestisce credenziali; ogni harness fornisce la capacità con i propri mezzi. |
 | D7 | **Il repository dei manuali usa il kit come git submodule**, fissato a un tag, nella cartella `kit/`. Un tool del kit (`tools/installa`) genera nel repository dei manuali i file che le harness leggono (`AGENTS.md`, `.agents/skills/`, ed eventuali adapter specifici di una harness): file generati, mai modificati a mano. Scartati il path configurato e la copia installata. | Le harness scoprono comandi e istruzioni solo dentro il progetto, e alcune (Copilot, Codex) limitano la lettura al workspace: la knowledge deve stare nel repository, con percorsi relativi. Il submodule fissa la versione in git senza duplicare il kit. Una copia installata reintrodurrebbe la deriva; un path esterno non sarebbe né leggibile da tutte le harness né riproducibile. |
-| D8 | **La versione del processo è separata dalla versione del kit.** Il processo del kit parte dalla **sua prima versione**, senza ereditare la numerazione dell'origine (v1.7). Ogni manuale dichiara nel frontmatter di `stato-manuale.md` il processo che segue (es. `processo: "1.0"`), scritto alla nascita del manuale; il kit mantiene `dati/processo/<versione>.yaml` per ogni versione ancora in uso da almeno un manuale; tools e procedure leggono gate e ticket-tipo dalla versione dichiarata. Il passaggio di un manuale a un processo più recente è una procedura esplicita. Ne segue un vincolo: **nessuna procedura codifica i gate nella prosa**. | Con un submodule c'è un solo kit per repository, ma i manuali di uno stesso repository sono in fasi diverse: il legame deve essere per manuale. Così il kit si aggiorna liberamente (correzioni a tools, procedure, adapters) senza cambiare i gate a metà ciclo. |
-| D9 | **Confine brain / tools**: un passo diventa tool se, a parità di input, ha un solo risultato corretto e verificabile; resta nel brain se richiede di leggere il contenuto, scegliere, chiedere all'umano o usare un'integrazione esterna (D6). I casi misti si dividono: il tool rileva, il brain decide. I tools non sono interattivi (il brain fa le domande e poi chiama il tool con argomenti espliciti), hanno `--dry-run`, restituiscono codice di uscita e output strutturato, ricevono la radice del repository dei manuali come argomento, e sono scritti in Python con la sola libreria standard. Ripartizione iniziale nel §4.1. | Più harness significa più modelli che interpretano la stessa prosa: ciò che è meccanico deve dare sempre lo stesso risultato. La prosa attuale lo segnala già quando impone «ottieni la data eseguendo il comando di sistema» o «copia integralmente e verbatim». |
-| D11 | **Procedure come Agent Skills (`SKILL.md`), sul solo standard aperto, senza harness di riferimento.** Ogni procedura è `procedure/<nome>/SKILL.md` con i soli sei campi dello standard ([agentskills.io](https://agentskills.io/specification)): `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. `tools/installa` le pubblica in `.agents/skills/`, letta nativamente da Copilot CLI, Codex e Gemini CLI; per le harness che non la leggono (es. Claude Code, che legge solo `.claude/skills/`) si aggiunge un adapter opzionale. Regole di scrittura: (a) `name` in `a-z0-9-`, uguale alla cartella (`valuta-conformità` → `valuta-conformita`); (b) l'input si descrive a parole, senza segnaposto di una harness (`$ARGUMENTS`); (c) ogni procedura di fase **verifica nel testo le proprie precondizioni**, perché tutte le harness possono attivarla da sole e solo alcune permettono di impedirlo; dove possibile, l'adapter disattiva l'attivazione automatica in aggiunta, non in sostituzione; (d) la knowledge cita una procedura per nome («la procedura `nuova-versione`»), mai con la sintassi d'invocazione (`/`, `$`), che varia; (e) i tools restano in `kit/tools/`, condivisi, non duplicati nelle `scripts/` delle singole procedure; (f) nessuna procedura presuppone un modello specifico: ciò che deve dare sempre lo stesso risultato va nei tools (D9). | Verifica del 2026-10-07 sulle documentazioni ufficiali: `SKILL.md` è letto da Claude Code, Copilot CLI, Codex e Gemini CLI, ma cartelle, invocazione esplicita, argomenti e controllo dell'attivazione automatica differiscono. Lo standard comune è ciò che resta valido qualunque harness venga adottata. |
+| D8 | **La versione del processo è separata dalla versione del kit.** Il processo del kit parte dalla **sua prima versione**, senza ereditare la numerazione dell'origine (v1.7). Ogni manuale dichiara nel frontmatter di `stato-manuale.md` il processo che segue (es. `processo: "1.0"`), scritto alla nascita del manuale; il kit mantiene `dati/processo/<versione>.toml` per ogni versione ancora in uso da almeno un manuale; tools e procedure leggono gate, ticket ripetibili e artefatti attesi dalla versione dichiarata. La griglia di conformità fa parte del processo e segue la stessa versione. I dati sono in TOML, letto dalla libreria standard di Python (`tomllib`). Il passaggio di un manuale a un processo più recente è una procedura esplicita. Ne segue un vincolo: **nessuna procedura codifica i gate nella prosa**. | Con un submodule c'è un solo kit per repository, ma i manuali di uno stesso repository sono in fasi diverse: il legame deve essere per manuale. Così il kit si aggiorna liberamente (correzioni a tools, procedure, adapters) senza cambiare i gate a metà ciclo. |
+| D9 | **Confine brain / tools**: un passo diventa tool se, a parità di input, ha un solo risultato corretto e verificabile; resta nel brain se richiede di leggere il contenuto, scegliere, chiedere all'umano o usare un'integrazione esterna (D6). I casi misti si dividono: il tool rileva, il brain decide. I tools non sono interattivi (il brain fa le domande e poi chiama il tool con argomenti espliciti), hanno `--dry-run`, restituiscono codice di uscita e output strutturato, ricevono la radice del repository dei manuali come argomento, e sono scritti in Python 3.11 o successivo con la sola libreria standard. Ripartizione iniziale nel §4.1. | Più harness significa più modelli che interpretano la stessa prosa: ciò che è meccanico deve dare sempre lo stesso risultato. La prosa attuale lo segnala già quando impone «ottieni la data eseguendo il comando di sistema» o «copia integralmente e verbatim». |
+| D11 | **Procedure come Agent Skills (`SKILL.md`), sul solo standard aperto, senza harness di riferimento.** Ogni procedura è `procedure/<nome>/SKILL.md` con i soli sei campi dello standard ([agentskills.io](https://agentskills.io/specification)): `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. `tools/installa` le pubblica in `.agents/skills/`, letta nativamente da Copilot CLI, Codex e Gemini CLI; per le harness che non la leggono (es. Claude Code, che legge solo `.claude/skills/`) si aggiunge un adapter opzionale. Regole di scrittura: (a) `name` in `a-z0-9-`, uguale alla cartella (`valuta-conformità` → `valuta-conformita`); (b) l'input si descrive a parole, senza segnaposto di una harness (`$ARGUMENTS`); (c) ogni procedura di fase **verifica nel testo le proprie precondizioni**, perché tutte le harness possono attivarla da sole e solo alcune permettono di impedirlo; dove possibile, l'adapter disattiva l'attivazione automatica in aggiunta, non in sostituzione; (d) la knowledge cita una procedura per nome («la procedura `nuova-versione`»), mai con la sintassi d'invocazione (`/`, `$`), che varia; (e) i tools restano in `kit/tools/`, condivisi, non duplicati nelle `scripts/` delle singole procedure; (f) nessuna procedura presuppone un modello specifico: ciò che deve dare sempre lo stesso risultato va nei tools (D9); (g) le procedure sono skill, **non agenti**: gli agenti non hanno un formato comune fra harness e girano in un contesto isolato, inadatto ai gate umani del processo. Eseguire una skill come agente è un'opzione degli adapter dove la harness la offre, candidata per le analisi in sola lettura che restituiscono un rapporto (es. `valuta-conformita`, per indipendenza dal contesto che ha scritto il manuale). | Verifica del 2026-10-07 sulle documentazioni ufficiali: `SKILL.md` è letto da Claude Code, Copilot CLI, Codex e Gemini CLI, ma cartelle, invocazione esplicita, argomenti e controllo dell'attivazione automatica differiscono. Lo standard comune è ciò che resta valido qualunque harness venga adottata. |
 | D10 | **Nessun legame fra il kit e l'origine.** Il kit non gestirà mai manuali iniziati prima di lui: l'origine non lo adotta, non c'è cutover, non c'è doppia manutenzione da sincronizzare né registro di porting. I manuali che usano il kit nascono sul kit. | Conseguenza di D5: un kit senza storia non può prendere in carico cicli avviati con regole diverse, e non deve contenere compatibilità con il passato. |
 
 ## 3. Diagnosi del repository di origine
@@ -79,7 +79,7 @@ Principi:
   inizio sessione esegui `tools/stato`»; l'hook `SessionStart` di Claude Code è
   solo un'automazione di quel passo.
 - **Una sola fonte per il processo.** Gate, ticket-tipo e mappa ticket →
-  artefatto stanno in un file di dati (YAML), letto sia dai tools sia dalle
+  artefatto stanno in un file di dati (TOML), letto sia dai tools sia dalle
   procedure.
 - **Gli adapters sono generati** dalle procedure, per non divergere.
 - **Entry point neutro**: `AGENTS.md` come contratto. Una harness che non lo
@@ -101,7 +101,7 @@ pagopa-techdocs-kit/
                      (gap-analysis, indice, redigi, revisione, nuovo-manuale,
                      nuova-versione, valuta-conformita, …) — D11
   dati/              processo come dati: gate, ticket-tipo, mappa artefatti, sezioni
-                     (dati/processo/<versione>.yaml, una per versione in uso — D8)
+                     (dati/processo/<versione>.toml, una per versione in uso — D8)
   template/          template di manuale, report, ticket
   tools/             script: preview, esporta, genera-html, stato, scaffold
   adapters/          generatori dei file per Claude Code, Copilot, …
@@ -150,6 +150,27 @@ Il processo HITL esiste oggi in quattro forme, tenute coerenti a mano:
 | **Procedure di governance** | comandi `avvia-revisione`, `pubblicato-in-prod`, `valuta-conformità`, `aggiorna-ticket`, parte ticket di `nuovo-manuale` / `nuova-versione` | `procedure/` |
 | **Verifica automatica** | `stato-ticket.py` via hook `SessionStart` | `tools/stato`; l'hook diventa un adapter |
 
+### 6.1 Processo 1.0: scelte rispetto all'origine
+
+Il processo del kit nasce come versione 1.0 (D8) e, per D5, non eredita la
+numerazione né le convenzioni legate alla board dell'origine:
+
+- **ticket numerati nell'ordine di esecuzione**: approvazioni esterne `20.N`,
+  approvazione finale 21, pubblicazione 22, attestazione di pubblicazione 23,
+  attestazione di conformità 24, remediation 25. Gate: 6, 8, 21 e i `20.N`;
+- **progetto JIRA ricavato dall'epica**: il segnaposto dei ticket da creare è
+  `<PROGETTO>-XXX`, con `<PROGETTO>` preso dalla chiave dell'epica; nessuna
+  chiave fissa;
+- **tipo di issue `Task`** per tutti i ticket, approvazioni comprese;
+- **artefatti distinti per i ticket 7 e 8** (`proposta-indice-*`,
+  `parere-indice-*`) e per il 6 (risposte o decisioni SME);
+- **colonna «Descrizione» nel registro iterazioni**, che deve dire che cosa è
+  cambiato e perché (è la fonte del changelog); l'attore non-AI si scrive con il
+  ruolo, mai `n/d`;
+- **il contesto `contesto` non diventa una procedura**: le procedure chiedono il
+  manuale come input, la scoperta e la validazione dei manuali sono in
+  `tools/kitlib.py`.
+
 Corrispondenza con i contesti di `/contesto` dell'origine: APPLICAZIONE e
 PROCESSO diventano lavoro sul repository del kit; MANUALE diventa lavoro su un
 repository di manuali che usa il kit.
@@ -185,10 +206,7 @@ integrazioni con lo stesso criterio (GitBook, sorgenti delle revisioni `.docx`).
 7. **Manuale di prova** per testare i tools: con D10 non può essere un manuale
    dell'origine; serve un manuale fittizio di proprietà del kit (es. in
    `esempi/` o nei test).
-8. **Versioni**: kit, processo HITL e griglia hanno ciascuno una
-   versione. Per il processo la risposta è D8; resta aperto se la **griglia di
-   conformità** segua la versione di processo o abbia una versione propria
-   dichiarata dal manuale.
+8. ~~Versioni~~ → **D8**: la griglia segue la versione di processo.
 9. **Governance del kit**: chi approva una modifica al processo, ora che diventa
    un rilascio del kit? Il RACI attuale copre le decisioni sui manuali; da
    verificare se copre anche le modifiche al processo stesso.
