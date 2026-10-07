@@ -178,7 +178,8 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
     modifiche tracciate), con nome datato. Li ingerisce la procedura
     `revisione`, che ne produce una gap analysis di revisione in
     `_lavorazione/`. Anche questi in SOLA LETTURA.
-- `_lavorazione/` — artefatti di processo: gap analysis, indici, decisioni SME.
+- `_lavorazione/` — artefatti di processo: gap analysis, indici, decisioni SME,
+  blocchi di tracciabilità della redazione (`redazione/`).
   - `_lavorazione/stato-manuale.md` — **identità** (prodotto / manuale / versione)
     e **ciclo di vita** del manuale (`redazione` → `in-revisione` →
     `pubblicato-in-prod`), più il registro delle iterazioni di revisione, la
@@ -195,7 +196,12 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
     `stato-manuale.md`, prevale la board e la divergenza va segnalata. La
     colonna `Stato` e la «Legenda stati della board» **non si modificano mai**:
     sono input umani.
-- `01..05/` — capitoli pubblicabili. Scrivere qui SOLO in Fase 3.
+- `01..05/` — capitoli pubblicabili. Scrivere qui SOLO in Fase 3. Un file per
+  unità di contenuto, nominato `<N>.<M> - <slug-del-titolo>.md`, con `N` il
+  numero della sezione (`2.3 - come-creare-un-avviso.md` in `02-tutorial/`): il
+  prefisso ordina i capitoli, e `1.1` è la pagina introduttiva del manuale
+  nell'esportazione.
+- `.gitbook/assets/` — immagini e allegati dei capitoli.
 
 Gap analysis, domande aperte e proposte di indice vanno SEMPRE in
 `_lavorazione/`, MAI nelle cartelle `01..05`.
@@ -215,7 +221,7 @@ Gap analysis, domande aperte e proposte di indice vanno SEMPRE in
 4. **Forma allocutiva impersonale** nei manuali, salvo dove il committente
    indica espressamente diversamente. Dettagli: 01, §5.
 5. **Date reali.** Ogni data che scrivi (nomi di file, registri, ciclo di vita)
-   è la data di sistema, mai dedotta o inventata.
+   è la data di sistema (`python3 kit/tools/oggi.py`), mai dedotta o inventata.
 6. **Accuratezza > velocità e creatività.** Nel dubbio, formula una domanda in
    Fase 1 invece di assumere in Fase 3. Per numeri e statistiche, mostra i
    calcoli; per risposte complesse, esplicita il ragionamento passo-passo.

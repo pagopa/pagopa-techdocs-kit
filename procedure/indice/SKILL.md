@@ -76,7 +76,7 @@ Quando l'utente riporta il parere sull'indice:
 
 1. Registralo in `_lavorazione/indice/parere-indice-v<N>.md`, dove `<N>` è la
    versione della proposta a cui si riferisce.
-2. Riporta chi lo ha espresso, la data (ottenuta dal sistema, mai dedotta) e
+2. Riporta chi lo ha espresso, la data di sistema (`python3 kit/tools/oggi.py`) e
    **tutti** i rilievi, anche quelli rinviati alla redazione.
 3. Se il parere chiede modifiche all'indice, proponi una nuova versione della
    proposta invece di modificare quella su cui il parere è stato espresso.

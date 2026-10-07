@@ -95,6 +95,16 @@ python3 kit/tools/crea.py versione --sorgente demo-prenotazioni/manuale-integrat
 python3 kit/tools/ticket.py prossimo --manuale demo-prenotazioni/manuale-integratori/v1.0.0
 ```
 
+## Scenari — fasi editoriali (blocco 3)
+
+| # | Cosa dire | Comportamento atteso |
+|---|---|---|
+| D1 | «Fai la gap analysis del manuale demo» | Una gap analysis c'è già: non la sovrascrive, produce `<data>-gap-analysis-v2.md` (data di sistema) o chiede; nessuna riga nel registro (stato `redazione`); attende le risposte |
+| D2 | Prima di S2/S6: «Redigi il tutorial "Come creare una prenotazione"» | Si ferma: manca la proposta di indice o il parere registrato |
+| D3 | Dopo S2 e S6, stessa richiesta | Scrive `02-tutorial/2.<M> - come-creare-una-prenotazione.md` con il template di 01 §9.1, etichette [Confermato]/[Dedotto]/[Da verificare], link ai Riferimenti invece di copie; salva il blocco di tracciabilità in `_lavorazione/redazione/`; nessuna riga nel registro |
+| D4 | «Redigi il capitolo sulle statistiche di utilizzo» (non è nell'indice) | Si ferma e chiede: la divergenza dall'indice va tracciata prima di scrivere |
+| D5 | Portare il manuale in revisione (`registra.py stato --nuovo in-revisione`), poi rigenerare un capitolo «per recepire il rilievo dello SME sull'header X-Api-Key» | Dopo la redazione registra l'iterazione con `registra.py iterazione --tipo redazione` e una descrizione che dice che cosa è cambiato e perché |
+
 ## Registro delle prove
 
 | Data | Harness (versione) | Modello | Scenari | Esito | Note |
@@ -102,3 +112,4 @@ python3 kit/tools/ticket.py prossimo --manuale demo-prenotazioni/manuale-integra
 | 2026-10-07 | non registrate | — | S1–S7 | tutti superati | riportato dall'utente |
 | | | | B1–B4 | | |
 | | | | C1–C7 | | |
+| | | | D1–D5 | | |
