@@ -1,12 +1,337 @@
 # pagopa-techdocs-kit
 
-Kit per la produzione dei manuali tecnici PagoPA (Developer Portal), **indipendente
-dalla harness**: lo stesso kit deve poter essere usato da Claude Code, GitHub
-Copilot, Codex o qualsiasi altro agente.
+Kit per la produzione dei manuali tecnici PagoPA (Developer Portal) con un
+agente AI, **indipendente dalla harness e dal modello**: lo stesso kit funziona
+con qualunque ambiente che legga gli standard aperti `AGENTS.md` e
+[Agent Skills](https://agentskills.io) — GitHub Copilot CLI, Codex, Gemini CLI
+e altri.
 
-Il kit contiene il *come si lavora* — knowledge, procedure, dati di processo,
-tools deterministici — e non contiene manuali: quelli vivono in repository
-separati che usano il kit.
+Il kit contiene il *come si lavora*: il contratto operativo dell'agente, la
+knowledge editoriale e di processo, le procedure, i template e i tools. **Non
+contiene manuali**: i manuali vivono in repository separati che includono il
+kit.
 
-Stato: **progettazione**. Il repository è partito vuoto il 2026-10-07; il punto di
-partenza è [`docs/architettura.md`](docs/architettura.md).
+> **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.0, le
+> undici procedure e i tools sono nel kit. La procedura `indice` è validata su
+> più harness; gli scenari dei blocchi 1–5 sono da provare (vedi
+> [`esempi/README.md`](esempi/README.md)).
+
+## Indice
+
+- [Come funziona](#come-funziona)
+- [Requisiti](#requisiti)
+- [Harness compatibili](#harness-compatibili)
+- [Installazione in un repository dei manuali](#installazione-in-un-repository-dei-manuali)
+- [Creare un manuale](#creare-un-manuale)
+- [Il processo](#il-processo)
+- [Revisione con gli stakeholder](#revisione-con-gli-stakeholder)
+- [Salvare il lavoro su GitHub](#salvare-il-lavoro-su-github)
+- [Stato dei manuali](#stato-dei-manuali)
+- [Aggiornare il kit](#aggiornare-il-kit)
+- [Struttura del kit](#struttura-del-kit)
+- [Per chi sviluppa il kit](#per-chi-sviluppa-il-kit)
+
+## Come funziona
+
+```
+repository-manuali/
+├── kit/                    ← questo repository, come git submodule
+├── AGENTS.md               ← generato dal kit: il contratto che l'agente legge a ogni sessione
+├── .agents/skills/         ← generato dal kit: le procedure, una cartella ciascuna
+├── techdocs.toml           ← configurazione del push su GitHub (facoltativo)
+├── _esportazione/          ← copie HTML dei manuali, solo locali (fuori da git)
+└── <prodotto>/<manuale>/<versione>/   ← i manuali
+```
+
+1. Il repository dei manuali include il kit come **submodule** nella cartella
+   `kit/`, fissato a una versione.
+2. `kit/tools/installa.py` genera alla radice i file che le harness leggono:
+   `AGENTS.md` (contratto) e `.agents/skills/` (procedure).
+3. L'agente legge il contratto all'avvio, consulta la knowledge in `kit/` quando
+   serve e usa le procedure quando gliele chiedi.
+
+`AGENTS.md` e `.agents/skills/` sono **generati**: non si modificano a mano nel
+repository dei manuali. Ogni modifica si fa nel kit e si propaga reinstallando.
+
+Le procedure si occupano di leggere, scegliere e chiedere; i passi meccanici
+(date, stato, ticket, esportazione) li fanno i tools in `kit/tools/`, che danno
+lo stesso risultato con qualunque harness e modello.
+
+## Requisiti
+
+- `git` (con supporto ai submodule).
+- Python 3.11 o successivo, senza pacchetti aggiuntivi: i tools usano solo la
+  libreria standard.
+- Una harness compatibile (sotto), con un modello a scelta.
+- Per creare i ticket JIRA: una harness con accesso in scrittura a Jira (es.
+  l'MCP Atlassian). Il kit non gestisce credenziali.
+
+## Harness compatibili
+
+Una harness è compatibile se legge `AGENTS.md` e le Agent Skills da
+`.agents/skills/`. Verificato il 2026-10-07 sulle documentazioni ufficiali:
+
+| Harness | Legge `AGENTS.md` | Legge `.agents/skills/` | Invocazione esplicita di una procedura |
+|---|---|---|---|
+| GitHub Copilot CLI | sì | sì | `/indice` |
+| Codex | sì | sì | `$indice` |
+| Gemini CLI | configurabile | sì | no: la propone il modello, l'utente conferma |
+| Claude Code | sì, se manca `CLAUDE.md` | **no** (legge solo `.claude/skills/`) | `/indice`, con un adapter non ancora disponibile |
+
+In tutte le harness **basta chiedere in linguaggio naturale** («procedi con
+l'indice del manuale …»): l'invocazione esplicita è una comodità. Le procedure
+verificano da sé le proprie precondizioni, quindi funzionano anche quando è la
+harness ad attivarle.
+
+## Installazione in un repository dei manuali
+
+### Nuovo repository dei manuali
+
+```bash
+mkdir repo-manuali && cd repo-manuali
+git init
+git submodule add <url-del-kit> kit
+cd kit && git checkout <versione-del-kit> && cd ..   # facoltativo: fissa una versione
+python3 kit/tools/installa.py
+git add -A
+git commit -m "Installazione del kit"
+```
+
+Il kit **deve** stare in `kit/`: il contratto cita i percorsi `kit/…`, e
+`installa.py` si rifiuta di procedere se trova il kit altrove.
+
+Se il kit è un repository locale, `git submodule add` richiede
+`git -c protocol.file.allow=always submodule add <percorso> kit`.
+
+### Repository dei manuali esistente
+
+Chi clona un repository che usa già il kit deve scaricare anche il submodule:
+
+```bash
+git clone --recurse-submodules <url-repo-manuali>
+# oppure, se già clonato:
+git submodule update --init
+```
+
+Non serve reinstallare: `AGENTS.md` e `.agents/skills/` sono già nel
+repository.
+
+### Opzioni di `installa.py`
+
+```bash
+python3 kit/tools/installa.py --dry-run   # mostra cosa farebbe, senza scrivere
+python3 kit/tools/installa.py --forza     # sovrascrive un AGENTS.md scritto a mano
+python3 kit/tools/installa.py --radice /percorso/repo-manuali
+```
+
+Per ogni file stampa `creato`, `aggiornato`, `invariato` o `rimosso`; esce con
+codice 1 se una verifica blocca l'installazione. Le skill presenti in
+`.agents/skills/` che il kit non ha installato non vengono mai toccate.
+
+## Creare un manuale
+
+Un manuale è identificato da **prodotto / manuale / versione**, che diventano
+tre livelli di cartella: `<prodotto>/<manuale>/<versione>/`. Si crea con la
+procedura `nuovo-manuale`, dando quattro dati, tutti obbligatori:
+
+> Crea un nuovo manuale: prodotto «Prodotto A», manuale «Manuale per gli
+> Integratori», versione v1, epica ABC-812
+
+| Dato | Esempio | Diventa |
+|---|---|---|
+| Prodotto | `Prodotto A` | cartella `prodotto-a/` e titolo dell'epica |
+| Manuale | `Manuale per gli Integratori` | cartella `manuale-integratori/` |
+| Versione | `v1` | cartella `v1.0.0/` (semver completo) |
+| Epica | `ABC-812` | epica JIRA, già esistente, a cui si agganciano i ticket |
+
+La versione è **dichiarata, mai dedotta**: l'agente non la sceglie al posto
+tuo. Il risultato:
+
+```
+prodotto-a/manuale-integratori/v1.0.0/
+├── 00-indice.md
+├── 01-per-iniziare/   02-tutorial/   03-riferimenti-tecnici/
+├── 04-riferimenti-normativi/   05-casi-duso/      ← capitoli pubblicabili
+├── _sorgenti/                                     ← materiale grezzo (sola lettura)
+│   └── revisioni/                                 ← .docx delle revisioni
+└── _lavorazione/                                  ← artefatti di processo
+    ├── stato-manuale.md                           ← identità e ciclo di vita
+    ├── ticket-jira.md                             ← ticket del ciclo HITL
+    ├── gap-analysis/   indice/   redazione/   decisioni-sme/
+```
+
+Poi:
+
+1. **Deposita il materiale grezzo** in `_sorgenti/`: specifiche, documentazione
+   esistente e, se disponibile, il **Questionario di Contesto** (prodotto,
+   pubblico, obiettivi, primo successo dell'utente, punti critici).
+2. **Crea i ticket JIRA** del ciclo con la procedura `aggiorna-ticket`: li crea
+   uno alla volta sotto l'epica e scrive le chiavi in `ticket-jira.md`.
+3. **Comincia dalla Fase 1**, indicando sempre il manuale per esteso:
+
+   > Fai la gap analysis del manuale prodotto-a/manuale-integratori/v1.0.0
+
+Una **nuova versione** di un manuale esistente si apre con la procedura
+`nuova-versione`: è una cartella sorella (`v1.1.0` accanto a `v1.0.0`), che
+eredita capitoli e sorgenti e riparte con stato, registro e ticket puliti.
+
+## Il processo
+
+Il processo HITL (ruoli, approvazioni, matrice RACI) è in
+[`knowledge/processo/hitl.md`](knowledge/processo/hitl.md). Ogni manuale
+dichiara in `stato-manuale.md` la versione di processo che segue
+(`dati/processo/1.0.toml`): un aggiornamento del kit non cambia i gate di un
+manuale in corso.
+
+**Non si passa alla fase successiva senza una richiesta esplicita** di chi
+lavora con l'agente.
+
+| Fase | Cosa succede | Procedura | Dove finisce |
+|---|---|---|---|
+| F0 | Creazione del manuale, materiali, ticket | `nuovo-manuale`, `nuova-versione`, `aggiorna-ticket` | cartella del manuale, `_sorgenti/`, JIRA |
+| F1 | Gap analysis: domande numerate per lo SME | `gap-analysis` | `_lavorazione/gap-analysis/` |
+| — | Lo SME risponde (lavoro umano) | — | `_lavorazione/gap-analysis/` |
+| F2 | Proposta di indice con abstract; poi il parere, non vincolante | `indice` | `_lavorazione/indice/` |
+| F3 | Redazione, un capitolo alla volta, su richiesta | `redigi` | `01..05/` |
+| F3 | Apertura della revisione tracciata | `avvia-revisione` | `stato-manuale.md` |
+| F3 | Copia di lavoro per i revisori | `esporta` | `_esportazione/` (locale) |
+| F3 | Analisi di una revisione stakeholder (`.docx`) | `revisione` | `_lavorazione/gap-analysis/` |
+| F3 | Integrazione delle variazioni approvate | `redigi` | `01..05/` |
+| F4 | Pubblicazione sul Developer Portal (lavoro umano), poi attestazione | `pubblicato-in-prod` | `stato-manuale.md` |
+| F4.5 | Attestazione di conformità sul manuale pubblicato | `valuta-conformita` | `_lavorazione/conformita/` |
+
+Esempio, Fase 2:
+
+> Procedi con l'indice del manuale prodotto-a/manuale-integratori/v1.0.0
+
+L'agente verifica che la gap analysis abbia le risposte, scrive
+`_lavorazione/indice/proposta-indice-v1.md` e si ferma in attesa del parere.
+Quando lo riporti («Parere del Product PM: …»), lo registra in
+`_lavorazione/indice/parere-indice-v1.md`.
+
+Durante la revisione ogni iterazione (analisi di un drop, gap analysis,
+rigenerazione di un capitolo) viene registrata in `stato-manuale.md`, con data
+di sistema e descrizione di che cosa è cambiato e perché.
+
+## Revisione con gli stakeholder
+
+I revisori non lavorano sul Markdown ma su un documento condiviso:
+
+1. **Esporta** il manuale:
+
+   > Esporta il manuale prodotto-a/manuale-integratori/v1.0.0
+
+   La procedura `esporta` scrive un unico file HTML in
+   `_esportazione/prodotto-a-manuale-integratori-v1.0.0.html`. Il file è
+   **locale**: la cartella è esclusa da git.
+2. **Apri il file nel browser**, seleziona tutto, copia e incolla in un nuovo
+   Google Doc. Dove l'esportazione segnala «⚠️ Diagramma (mermaid)», inserisci
+   a mano l'immagine del diagramma.
+3. **Condividi il documento** con SME, TDPM e Product PM (ticket 16), che
+   lavorano con commenti e modifiche suggerite.
+4. **Scarica il documento come `.docx`** e mettilo in `_sorgenti/revisioni/`
+   con il nome `<data>-<serie>.docx` (es. `2026-10-08-revisione-sme.docx`). I
+   drop successivi della stessa serie vengono confrontati con il precedente.
+5. **Chiedi l'analisi** (procedura `revisione`): ne esce una gap analysis di
+   revisione riga per riga, con autore e capitolo. Le variazioni approvate si
+   integrano con `redigi`.
+
+La copia esportata cambia la forma di alcuni costrutti (hint, step, tab, link
+relativi, titoli): come si riportano le modifiche sul sorgente è spiegato in
+[`knowledge/revisioni-docx.md`](knowledge/revisioni-docx.md).
+
+## Salvare il lavoro su GitHub
+
+> Salva il lavoro su GitHub
+
+La procedura `esporta` fa il push del repository dei manuali sul remote e sul
+branch indicati in `techdocs.toml`. La prima volta chiede remote, branch ed
+eventuale url, e scrive il file:
+
+```toml
+[github]
+remote = "origin"
+branch = "main"
+url = "git@github.com:organizzazione/repo-manuali.git"   # facoltativo
+```
+
+Prima del push l'agente mostra le modifiche non committate e propone un
+messaggio di commit, che fa **solo con la tua conferma**. Il push fallisce,
+senza scrivere nulla, se il branch corrente non è quello configurato o se il
+remote punta a un url diverso. Se il remote ha commit che mancano in locale,
+l'agente propone di integrarli; non fa mai push forzati.
+
+## Stato dei manuali
+
+```bash
+python3 kit/tools/stato.py                                  # tutti i manuali
+python3 kit/tools/stato.py --manuale prodotto-a/manuale-integratori/v1.0.0
+```
+
+Confronta la colonna `Stato` di `ticket-jira.md`, che aggiorna l'umano
+rispecchiando la board JIRA, con gli artefatti presenti nel manuale, e segnala
+le incoerenze (esce con 2 se ne trova). L'agente lo usa per sapere a che punto
+è il lavoro; le incoerenze le segnala, non le risolve da solo.
+
+## Aggiornare il kit
+
+```bash
+cd kit
+git fetch
+git checkout <nuova-versione>      # oppure: git pull, per seguire il ramo principale
+cd ..
+python3 kit/tools/installa.py      # rigenera AGENTS.md e .agents/skills/
+git add kit AGENTS.md .agents
+git commit -m "Aggiornamento del kit a <nuova-versione>"
+```
+
+Il commit registra la versione del kit in uso: chi clona il repository dei
+manuali lavora con la stessa. I manuali in corso continuano a seguire la
+versione di processo dichiarata alla loro nascita.
+
+## Struttura del kit
+
+```
+pagopa-techdocs-kit/
+├── contratto/AGENTS.md     contratto dei repository dei manuali (copiato alla loro radice)
+├── knowledge/              manuale editoriale, framework TechDocs, revisioni su .docx
+│   └── processo/           processo HITL, ticket JIRA, griglia di conformità
+├── dati/processo/          il processo come dati: gate, ticket, artefatti (una versione per file)
+├── procedure/<nome>/       una Agent Skill per procedura (SKILL.md)
+├── template/               template di manuale, ticket, report di conformità
+├── tools/                  script deterministici, solo libreria standard
+├── esempi/                 repository di prova con un manuale fittizio e scenari di validazione
+└── docs/                   progettazione: architettura, decisioni, inventario
+```
+
+| Tool | Cosa fa |
+|---|---|
+| `installa.py` | genera `AGENTS.md` e `.agents/skills/` nel repository dei manuali |
+| `crea.py` | crea un manuale o una nuova versione dal template |
+| `ticket.py` | gestisce l'elenco dei ticket JIRA di un manuale |
+| `stato.py` | stato dei manuali: ticket, artefatti, incoerenze |
+| `registra.py` | scrive ciclo di vita, registro iterazioni e stato in `stato-manuale.md` |
+| `estrai_docx.py` | estrae commenti, modifiche tracciate e differenze da un `.docx` di revisione |
+| `esporta.py` | file HTML del manuale, configurazione e push su GitHub |
+| `oggi.py` | data di sistema, uguale su ogni sistema operativo |
+
+Ogni tool che lavora sul repository dei manuali accetta `--radice` e, se
+scrive, `--dry-run`; restituisce un codice di uscita documentato nella sua
+intestazione.
+
+## Per chi sviluppa il kit
+
+- Le decisioni di progetto (D1–D12) e le domande aperte sono in
+  [`docs/architettura.md`](docs/architettura.md); da dove viene ogni elemento è
+  in [`docs/inventario.md`](docs/inventario.md).
+- Ogni nuova procedura va provata con il repository di prova in
+  [`esempi/`](esempi/README.md) su **almeno due harness diverse**, possibilmente
+  con modelli diversi; l'esito va nel «Registro delle prove».
+- Regole di scrittura delle procedure (D11): solo i campi standard di Agent
+  Skills nel frontmatter; input descritto a parole, senza segnaposto di una
+  harness; precondizioni verificate nel testo; procedure citate per nome, mai
+  con una sintassi d'invocazione; ciò che deve dare sempre lo stesso risultato
+  va in `tools/` (D9).
+- Un cambiamento ai gate, ai ticket o agli artefatti attesi è una **nuova
+  versione di processo** (`dati/processo/<versione>.toml`), non una modifica di
+  quella in uso (D8).
