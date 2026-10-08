@@ -41,9 +41,9 @@
 | File | Righe | Dest. | Cosa ne esce |
 |---|---|---|---|
 | `.claude/hooks/stato-ticket.py` | 460 | **S** + **D** + A | Logica → `tools/stato`. Le costanti di processo → `dati/processo/1.0.toml`: `GATE`, `GATE_OPZIONALI` (21.5.N), `ARTEFATTI` (mappa ticket → artefatto), `EREDITATI`, `CONCLUSI_DI_DEFAULT`, `ANNULLATI_DI_DEFAULT`. Radice da `CLAUDE_PROJECT_DIR` → argomento. L'aggancio `SessionStart` → adapter. I commenti che raccontano la storia («dalla v1.7 il 20 non è più qui») non entrano. |
-| `esporta.py` | 198 | **S** | `tools/esporta`. Radice da `__file__` → argomento; `_pubblicazione/` è nel repository dei manuali. Il bug GitBook noto si risolve nel kit, non si eredita. |
-| `genera_html.py` | 361 | **S** | `tools/genera-html`. Dipendenze esterne: `pandoc`, `npx @mermaid-js/mermaid-cli`. È la **fonte di verità** del reverse-mapping usato da `revisione`/`redigi` (§3). |
-| `preview.py` | 495 | **S** | `tools/preview`. Oltre ai manuali, rende navigabili `knowledge/` e `_template-manuale/`: nel nuovo assetto servono **due radici** (manuali e kit). `find_manuals()` è la stessa scoperta di `/contesto`: candidata a modulo comune dei tools. |
+| `esporta.py` | 198 | X | Pubblicazione GitBook (`_pubblicazione/`, `SUMMARY.md`): **non entra** (D12). Nel kit `tools/esporta.py` fa HTML locale e push delle sorgenti. |
+| `genera_html.py` | 361 | **S** | Riscritto in `tools/esporta.py html` (D12): un file per manuale invece di uno per sezione, convertitore con la sola libreria standard al posto di `pandoc`, mermaid come codice con avviso al posto di `mermaid-cli`. Resta la **fonte di verità** del reverse-mapping usato da `revisione`/`redigi` (§3). |
+| `preview.py` | 495 | X | **Non entra** (D12): l'HTML esportato basta. Analisi originale: | `tools/preview`. Oltre ai manuali, rende navigabili `knowledge/` e `_template-manuale/`: nel nuovo assetto servono **due radici** (manuali e kit). `find_manuals()` è la stessa scoperta di `/contesto`: candidata a modulo comune dei tools. |
 | `.preview-assets/` | — | X | JS vendorizzati (marked, mermaid, 3,6 MB), rigenerabili; c'è il fallback CDN. |
 | `__pycache__/`, `.DS_Store` | — | X | — |
 
@@ -62,7 +62,7 @@ Ogni comando produce una procedura **P** e i suoi adapter **A**; la colonna
 | `indice` | 22 | — | tutto | — |
 | `redigi` | 32 | riga del registro iterazioni | tutta la redazione | Cita come fonte `.claude/commands/revisione.md`: il riferimento passa a `knowledge/` (§3). |
 | `revisione` | 117 | estrazione dal `.docx` (pandoc + `comments.xml`/`document.xml`), baseline-diff, riga del registro | classificazione delle variazioni, costrutti, tracciabilità | La tabella «Costrutti trasformati» è **knowledge**, non procedura → `knowledge/` (§3). |
-| `esporta` | 112 | già script (`esporta`, `genera-html`); commit e push dei due repository | messaggio, gestione di divergenze e repository mancanti | Il trailer fisso `Co-Authored-By: Claude Opus 4.8` non entra: l'attribuzione è della harness. |
+| `esporta` | 112 | HTML e push in `tools/esporta.py` (D12); un solo repository, il secondo era `_pubblicazione/` | messaggio di commit, conferme, divergenze, configurazione mancante | Il trailer fisso `Co-Authored-By: Claude Opus 4.8` non entra: l'attribuzione è della harness. |
 | `avvia-revisione` | 61 | riga «Ciclo di vita» con data di sistema, cambio di `stato:` | precondizioni (rilevate dal tool), conferma | — |
 | `pubblicato-in-prod` | 68 | come sopra | blocco se restano approvazioni esterne non acquisite | — |
 | `valuta-conformità` | 98 | — | tutta la valutazione | Diventa `valuta-conformita`: lo standard non ammette `à` nel `name` (D11). |

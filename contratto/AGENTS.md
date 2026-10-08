@@ -206,6 +206,14 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
 Gap analysis, domande aperte e proposte di indice vanno SEMPRE in
 `_lavorazione/`, MAI nelle cartelle `01..05`.
 
+Alla radice del repository dei manuali, fuori dai manuali:
+
+- `_esportazione/` — copie HTML di lavoro dei manuali, prodotte dalla procedura
+  `esporta`. Sono **locali**: la cartella si esclude da git da sé, non si
+  committa e non si modifica a mano (si rigenera).
+- `techdocs.toml` — remote e branch su cui la procedura `esporta` fa il push
+  del repository. Si scrive con `kit/tools/esporta.py configura`.
+
 ## Regole non negoziabili
 
 1. **Tracciabilità dei claim.** Ogni affermazione nei manuali è

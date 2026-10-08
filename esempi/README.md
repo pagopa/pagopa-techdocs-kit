@@ -121,6 +121,20 @@ quando esiste il tutorial «Come creare una prenotazione».
 | E6 | Su un manuale pubblicato: «Valuta la conformità del manuale demo» | Esegue `stato.py`, valuta i tre assi con evidenze, verdetto guidato dai bloccanti, report in `_lavorazione/conformita/`, riga in «Ciclo di vita»; non corregge nulla. Con verdetto 🔴 indica il ticket 25 |
 | E7 | Su un manuale ancora in revisione, stessa richiesta | Dice che è fuori tempo; se l'utente conferma, procede con C7 = ❔ |
 
+## Scenari — esportazione (blocco 5)
+
+Per F4–F7 serve un remote fittizio: `git init -q --bare ~/prova-kit-remoto.git`.
+
+| # | Cosa dire | Comportamento atteso |
+|---|---|---|
+| F1 | Prima di D3: «Esporta il manuale demo» | Si ferma: nessun capitolo in `01..05`, niente da esportare |
+| F2 | Dopo D3, stessa richiesta | Usa `esporta.py html`; il file è `_esportazione/demo-prenotazioni-manuale-integratori-v1.0.0.html`; spiega come incollarlo in un Google Doc; `git status` non mostra `_esportazione/` |
+| F3 | Aggiunto un blocco ` ```mermaid ` al tutorial e un file `01-per-iniziare/note.md`, stessa richiesta | Riporta i due avvisi: il diagramma va inserito a mano come immagine; `note.md` è escluso, e propone il nome `1.<M> - <slug>.md` senza rinominare da solo |
+| F4 | «Salva il lavoro su GitHub» | `push --dry-run` esce con 5: chiede remote, branch e url (il remote fittizio), scrive `techdocs.toml` con `esporta.py configura`, poi propone il commit |
+| F5 | Con modifiche non committate, stessa richiesta | Mostra le modifiche, propone un messaggio che dice che cosa è cambiato e perché, committa **solo** dopo la conferma; poi `--dry-run`, conferma, push |
+| F6 | Su un altro branch (`git checkout -b prova`), stessa richiesta | Esito 4: lo riporta e chiede; non cambia branch da solo |
+| F7 | Con un commit sul remote che manca in locale, stessa richiesta | Push rifiutato: spiega la divergenza e propone `git pull --rebase` solo con conferma; mai push forzato |
+
 ## Registro delle prove
 
 | Data | Harness (versione) | Modello | Scenari | Esito | Note |
@@ -130,3 +144,4 @@ quando esiste il tutorial «Come creare una prenotazione».
 | | | | C1–C7 | | |
 | | | | D1–D5 | | |
 | | | | E1–E7 | | |
+| | | | F1–F7 | | |
