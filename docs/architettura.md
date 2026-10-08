@@ -34,6 +34,7 @@ i manuali già in lavorazione (D5, D10).
 | D9 | **Confine brain / tools**: un passo diventa tool se, a parità di input, ha un solo risultato corretto e verificabile; resta nel brain se richiede di leggere il contenuto, scegliere, chiedere all'umano o usare un'integrazione esterna (D6). I casi misti si dividono: il tool rileva, il brain decide. I tools non sono interattivi (il brain fa le domande e poi chiama il tool con argomenti espliciti), hanno `--dry-run`, restituiscono codice di uscita e output strutturato, ricevono la radice del repository dei manuali come argomento, e sono scritti in Python 3.11 o successivo con la sola libreria standard. Ripartizione iniziale nel §4.1. | Più harness significa più modelli che interpretano la stessa prosa: ciò che è meccanico deve dare sempre lo stesso risultato. La prosa attuale lo segnala già quando impone «ottieni la data eseguendo il comando di sistema» o «copia integralmente e verbatim». |
 | D11 | **Procedure come Agent Skills (`SKILL.md`), sul solo standard aperto, senza harness di riferimento.** Ogni procedura è `procedure/<nome>/SKILL.md` con i soli sei campi dello standard ([agentskills.io](https://agentskills.io/specification)): `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. `tools/installa` le pubblica in `.agents/skills/`, letta nativamente da Copilot CLI, Codex e Gemini CLI; per le harness che non la leggono (es. Claude Code, che legge solo `.claude/skills/`) si aggiunge un adapter opzionale. Regole di scrittura: (a) `name` in `a-z0-9-`, uguale alla cartella (`valuta-conformità` → `valuta-conformita`); (b) l'input si descrive a parole, senza segnaposto di una harness (`$ARGUMENTS`); (c) ogni procedura di fase **verifica nel testo le proprie precondizioni**, perché tutte le harness possono attivarla da sole e solo alcune permettono di impedirlo; dove possibile, l'adapter disattiva l'attivazione automatica in aggiunta, non in sostituzione; (d) la knowledge cita una procedura per nome («la procedura `nuova-versione`»), mai con la sintassi d'invocazione (`/`, `$`), che varia; (e) i tools restano in `kit/tools/`, condivisi, non duplicati nelle `scripts/` delle singole procedure; (f) nessuna procedura presuppone un modello specifico: ciò che deve dare sempre lo stesso risultato va nei tools (D9); (g) le procedure sono skill, **non agenti**: gli agenti non hanno un formato comune fra harness e girano in un contesto isolato, inadatto ai gate umani del processo. Eseguire una skill come agente è un'opzione degli adapter dove la harness la offre, candidata per le analisi in sola lettura che restituiscono un rapporto (es. `valuta-conformita`, per indipendenza dal contesto che ha scritto il manuale). | Verifica del 2026-10-07 sulle documentazioni ufficiali: `SKILL.md` è letto da Claude Code, Copilot CLI, Codex e Gemini CLI, ma cartelle, invocazione esplicita, argomenti e controllo dell'attivazione automatica differiscono. Lo standard comune è ciò che resta valido qualunque harness venga adottata. |
 | D10 | **Nessun legame fra il kit e l'origine.** Il kit non gestirà mai manuali iniziati prima di lui: l'origine non lo adotta, non c'è cutover, non c'è doppia manutenzione da sincronizzare né registro di porting. I manuali che usano il kit nascono sul kit. | Conseguenza di D5: un kit senza storia non può prendere in carico cicli avviati con regole diverse, e non deve contenere compatibilità con il passato. |
+| D12 | **Esportazione senza GitBook: HTML locale per il copia-incolla, push configurabile delle sorgenti.** Esce la pubblicazione GitBook dell'origine (repository annidato `_pubblicazione/`, `SUMMARY.md`); esce `preview.py`. (a) L'HTML è **un unico file per manuale**, scritto in `_esportazione/` alla radice del repository dei manuali, **solo locale** (la cartella si esclude da git da sé): serve a copiarlo e incollarlo in un Google Doc per la revisione, finché non ci sarà una procedura che crei il documento via MCP (D6). (b) I capitoli **mantengono i tag GitBook** `{% … %}`; le trasformazioni restano quelle documentate in `knowledge/revisioni-docx.md`. (c) La conversione è un **convertitore Markdown nel kit**, con la sola libreria standard (D9), che copre il sottoinsieme ammesso dal manuale editoriale; niente `pandoc`. (d) I diagrammi **mermaid** restano codice, preceduto da un avviso: l'immagine la inserisce a mano chi crea il documento. (e) Il **push** riguarda solo il repository dei manuali, sul remote e sul branch dichiarati in `techdocs.toml` alla radice; il tool verifica e spinge, il commit e il suo messaggio restano al brain, con la conferma dell'utente; mai push forzati. Il flusso delle revisioni stakeholder (`.docx` dal documento condiviso, `estrai_docx.py`) non cambia. Tool `tools/esporta.py`, procedura `esporta`. | Indicazioni dell'utente del 2026-10-07 e 2026-10-08: l'HTML ha un uso solo locale, e senza GitBook la parte di pubblicazione dell'origine non ha più scopo. HTML statico e immagini incorporate si incollano in Google Docs senza perdite inattese; un SVG di mermaid no, e renderlo in PNG richiederebbe Node su ogni macchina. |
 
 ## 3. Diagnosi del repository di origine
 
@@ -103,7 +104,7 @@ pagopa-techdocs-kit/
   dati/              processo come dati: gate, ticket-tipo, mappa artefatti, sezioni
                      (dati/processo/<versione>.toml, una per versione in uso — D8)
   template/          template di manuale, report, ticket
-  tools/             script: preview, esporta, genera-html, stato, scaffold
+  tools/             script: esporta (HTML e push), stato, registra, scaffold, …
   adapters/          generatori dei file per Claude Code, Copilot, …
 ```
 
@@ -111,7 +112,7 @@ pagopa-techdocs-kit/
 
 | Destinazione | Cosa (dai comandi e script dell'origine) |
 |---|---|
-| **Tools** | `stato` (ex hook `stato-ticket.py`); scaffold di `nuovo-manuale` (copia del template, inizializzazione di `stato-manuale.md`, generazione di `ticket-jira.md`); passi 4–9 di `nuova-versione` (copie condizionate, rigenerazione di stato e ticket con epica ereditata, traccia nella versione precedente); scrittura delle righe del «Ciclo di vita» con data di sistema (`avvia-revisione`, `pubblicato-in-prod`); `preview`, `esporta`, `genera-html`; verifica dei link |
+| **Tools** | `stato` (ex hook `stato-ticket.py`); scaffold di `nuovo-manuale` (copia del template, inizializzazione di `stato-manuale.md`, generazione di `ticket-jira.md`); passi 4–9 di `nuova-versione` (copie condizionate, rigenerazione di stato e ticket con epica ereditata, traccia nella versione precedente); scrittura delle righe del «Ciclo di vita» con data di sistema (`avvia-revisione`, `pubblicato-in-prod`); `esporta` (HTML e push, D12); verifica dei link |
 | **Misti** — il tool rileva, il brain decide | passo 10 di `nuova-versione` (censimento dei riferimenti alla versione precedente); precondizioni di `avvia-revisione`; individuazione del prossimo `DPC-XXX` e scrittura della chiave in `aggiorna-ticket` (la creazione su Jira resta alla harness, D6) |
 | **Brain** | `gap-analysis`, `indice`, `redigi`, `revisione`, `valuta-conformità`, `contesto` |
 
@@ -241,32 +242,11 @@ integrazioni con lo stesso criterio (GitBook, sorgenti delle revisioni `.docx`).
    - ~~**Blocco 4 — revisione e chiusura**~~ (`c00f152`): `avvia-revisione`,
      `revisione`, `pubblicato-in-prod`, `valuta-conformita`,
      `tools/estrai_docx.py`. Scenari E1–E7;
-   - **Blocco 5 — esportazione: da progettare** (sospeso il 2026-10-07).
-     Indicazioni dell'utente: la parte GitBook dell'origine (`esporta.py`,
-     repository annidato `_pubblicazione/`, `SUMMARY.md`) **si rimuove** e la
-     procedura si semplifica. Servono due cose: un **push verso GitHub,
-     configurabile**, e una **generazione HTML** per una versione leggibile e
-     condivisibile del manuale. Domande aperte prima di scrivere codice:
-     1. che cosa va su GitHub: il repository dei manuali (sorgenti), solo
-        l'HTML generato (es. repository o branch dedicato, GitHub Pages), o
-        entrambi; e dove vive la configurazione (remote, branch, destinazione);
-     2. forma dell'HTML: un file autonomo per manuale con indice navigabile,
-        un sito statico a più pagine, o un file per sezione (come
-        `genera_html.py` dell'origine, pensato per il copia-incolla in un
-        documento condiviso);
-     3. sintassi dei capitoli senza GitBook: Markdown standard (avvisi come
-        blockquote, `<details>`, mermaid) oppure tag `{% … %}` mantenuti. Se si
-        abbandonano i tag, vanno aggiornati `knowledge/revisioni-docx.md`
-        (reverse-mapping) e il template della gap analysis di revisione;
-     4. rendering: nessuna dipendenza (Markdown reso nel browser da librerie
-        incorporate nel file, funziona offline) oppure `pandoc` (e mermaid-cli)
-        richiesti su ogni macchina che genera, contro D9;
-     5. di conseguenza: se e come cambia il flusso delle revisioni stakeholder
-        (oggi `.docx` esportato da un documento condiviso, letto da
-        `estrai_docx.py`), e il destino di `preview.py`.
-     Resta da fare anche la procedura `esporta`, che nei documenti del kit è già
-     citata (ticket 16, contratto, `revisioni-docx.md`).
+   - ~~**Blocco 5 — esportazione**~~: progettato il 2026-10-08 (D12),
+     procedura `esporta`, `tools/esporta.py`, `techdocs.toml`; aggiornati
+     `knowledge/revisioni-docx.md`, contratto, template della gap analysis di
+     revisione e ticket 16. Scenari F1–F7.
 5. Riscrivere il `README.md` del kit (installazione, creazione di un manuale,
-   processo con tutte le procedure) quando il blocco 5 è chiuso. Una bozza
-   scritta prima dei blocchi 1–4 è nel working tree, **non committata** e
+   processo con tutte le procedure), ora che il blocco 5 è chiuso. Una bozza
+   scritta prima dei blocchi 1–5 è nel working tree, **non committata** e
    superata.

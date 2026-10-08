@@ -10,9 +10,10 @@
 > Legenda tipo: ✏️ modifica tracciata (pendente, con autore) · 💬 commento ·
 > 🔀 diff da baseline (suggerimento accettato / modifica diretta, autore n/d)
 > Colonna «Costrutto»: se la variazione tocca una zona trasformata
-> nell'esportazione (hint, step, tab, allegato, mermaid, link, titolo, immagine:
-> vedi `kit/knowledge/revisioni-docx.md`), indicala, così la procedura `redigi`
-> la ri-applica al sorgente traducendola. Vuota = testo normale.
+> nell'esportazione (hint, step, tab, allegato, embed, mermaid, details, link,
+> titolo, immagine: vedi `kit/knowledge/revisioni-docx.md`), indicala, così la
+> procedura `redigi` la ri-applica al sorgente traducendola. Vuota = testo
+> normale.
 
 **Fonte:** `_sorgenti/revisioni/<file>.docx`
 **Base di confronto:** `_sorgenti/revisioni/<file>.docx` (o «nessuna: primo drop della serie»)

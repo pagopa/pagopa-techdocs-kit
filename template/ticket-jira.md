@@ -302,12 +302,13 @@ Tutti: **Fase** F3 · **Riga RACI** «F3: Redazione Capitoli» ·
 ### 16. Esportazione per verifica e revisione
 
 - **Fase:** F3 · **RACI:** R HTV · A HTV · I SME, TDPM, Product PM
-- **Descrizione:** esportare la versione aggregata (Markdown/HTML) da mandare in
-  verifica e revisione. È una **copia di lavoro provvisoria**, non una
-  pubblicazione: la pubblicazione sul Developer Portal è il ticket 22, a valle
-  delle approvazioni.
+- **Descrizione:** esportare il manuale in un unico file HTML locale e
+  incollarlo in un documento condiviso da mandare in verifica e revisione. È
+  una **copia di lavoro provvisoria**, non una pubblicazione: la pubblicazione
+  sul Developer Portal è il ticket 22, a valle delle approvazioni.
 - **Procedura:** `esporta`
-- **DoD:** artefatti generati e link condiviso con SME, TDPM e Product PM.
+- **DoD:** documento condiviso creato dall'esportazione HTML, con le immagini
+  dei diagrammi inserite, e link condiviso con SME, TDPM e Product PM.
 - **Conformità:** —
 
 ### 17. Revisione tecnica di accuratezza SME — iterazione N
