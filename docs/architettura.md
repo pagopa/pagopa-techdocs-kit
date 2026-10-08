@@ -246,7 +246,6 @@ integrazioni con lo stesso criterio (GitBook, sorgenti delle revisioni `.docx`).
      procedura `esporta`, `tools/esporta.py`, `techdocs.toml`; aggiornati
      `knowledge/revisioni-docx.md`, contratto, template della gap analysis di
      revisione e ticket 16. Scenari F1–F7.
-5. Riscrivere il `README.md` del kit (installazione, creazione di un manuale,
-   processo con tutte le procedure), ora che il blocco 5 è chiuso. Una bozza
-   scritta prima dei blocchi 1–5 è nel working tree, **non committata** e
-   superata.
+5. ~~Riscrivere il `README.md` del kit~~ — fatto il 2026-10-08: installazione,
+   creazione di un manuale, processo con tutte le procedure, revisione con gli
+   stakeholder, push su GitHub, tools.
