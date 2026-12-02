@@ -1,8 +1,8 @@
 # pagopa-techdocs-kit
 
-Prodotto della **Service Line Portals & Tools** di **PagoPA**, progettato per
-sviluppare la documentazione tecnica dei prodotti PagoPA da pubblicare sul
-**Developer Portal** in modalità **AI-assisted**.
+Prodotto della **Service Line Portals & Tools** di **PagoPA**, creato per
+sviluppare in modalità AI assisted la documentazione tecnica dei prodotti PagoPA per il [Developer Portal](https://developer.pagopa.it).
+**Developer Portal**
 
 Il kit è **indipendente dalla harness e dal modello**: lo stesso impianto
 funziona con qualunque ambiente che legga gli standard aperti `AGENTS.md` e
