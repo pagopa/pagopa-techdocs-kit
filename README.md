@@ -1,15 +1,18 @@
 # pagopa-techdocs-kit
 
-Kit per la produzione dei manuali tecnici PagoPA (Developer Portal) con un
-agente AI, **indipendente dalla harness e dal modello**: lo stesso kit funziona
-con qualunque ambiente che legga gli standard aperti `AGENTS.md` e
+Prodotto della **Service Line Portals & Tools** di **PagoPA**, progettato per
+sviluppare la documentazione tecnica dei prodotti PagoPA da pubblicare sul
+**Developer Portal** in modalità **AI-assisted**.
+
+Il kit è **indipendente dalla harness e dal modello**: lo stesso impianto
+funziona con qualunque ambiente che legga gli standard aperti `AGENTS.md` e
 [Agent Skills](https://agentskills.io) — GitHub Copilot CLI, Codex, Gemini CLI
 e altri.
 
-Il kit contiene il *come si lavora*: il contratto operativo dell'agente, la
-knowledge editoriale e di processo, le procedure, i template e i tools. **Non
-contiene manuali**: i manuali vivono in repository separati che includono il
-kit.
+Contiene il *come si lavora*: il contratto operativo dell'agente AI, la
+knowledge editoriale (framework TechDocs) e di processo (workflow HITL), le
+procedure, i template e i tools deterministici. **Non contiene manuali**: i
+manuali vivono in repository separati che includono il kit come submodule.
 
 > **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.0, le
 > undici procedure e i tools sono nel kit. La procedura `indice` è validata su
@@ -177,28 +180,53 @@ eredita capitoli e sorgenti e riparte con stato, registro e ticket puliti.
 
 ## Il processo
 
-Il processo HITL (ruoli, approvazioni, matrice RACI) è in
-[`knowledge/processo/hitl.md`](knowledge/processo/hitl.md). Ogni manuale
-dichiara in `stato-manuale.md` la versione di processo che segue
-(`dati/processo/1.0.toml`): un aggiornamento del kit non cambia i gate di un
-manuale in corso.
+Il ciclo di produzione segue un workflow **Human-in-the-Loop (HITL)**: l'AI
+agisce come acceleratore editoriale e metodologico (ordina, struttura e redige
+senza inventare contenuti, tracciando ogni claim rispetto alle fonti), mentre il
+controllo, le scelte tecniche ed editoriali e le approvazioni restano in capo ai
+ruoli umani. La specifica completa (ruoli, fasi e matrice RACI) è in
+[`knowledge/processo/hitl.md`](knowledge/processo/hitl.md); le regole JIRA e di
+conformità sono in [`knowledge/processo/ticket-jira.md`](knowledge/processo/ticket-jira.md)
+e [`knowledge/processo/griglia-conformita.md`](knowledge/processo/griglia-conformita.md).
 
-**Non si passa alla fase successiva senza una richiesta esplicita** di chi
-lavora con l'agente.
+Ogni manuale dichiara in `stato-manuale.md` la versione di processo che segue
+(`dati/processo/1.0.toml`): un aggiornamento del kit non cambia i gate di un
+manuale in corso. **Non si passa mai alla fase successiva senza una richiesta
+esplicita** di chi lavora con l'agente.
+
+### Ruoli HITL
+
+| Ruolo | Responsabilità nel ciclo |
+|---|---|
+| **Product PM** | Accountable su completezza/veridicità dei materiali e del manuale finale; dichiara eventuali stakeholder esterni in F0; esprime il **«visto si stampi»** vincolante in F4. |
+| **TDPM** | Tech Documentation Project Manager: coordina il workflow HITL, presidia standard editoriali e di piattaforma in F3 e pubblica il manuale sul Developer Portal in F4. |
+| **SME** | Subject Matter Expert: fornisce i materiali tecnici (F0), risponde ai gap informativi (F1) e valida l'accuratezza tecnica in revisione (F3). |
+| **HTV** | Human Tech Writer: guida operativamente l'AI, cura la qualità editoriale intermedia, è Accountable su F2 (raccolta/registrazione pareri sull'indice) e su F4.5 (conformità ed eventuale remediation). |
+| **Stakeholder Esterno** *(opzionale)* | Ente terzo dichiarato in F0 (`approvazioni_esterne`): se previsto, la sua approvazione in F3.7 è **vincolante** e precede il «visto si stampi». |
+| **AI** | AI Senior Technical Writer: esegue gap analysis, propone l'indice, redige i capitoli secondo il framework TechDocs con aderenza rigorosa alle fonti ed esegue la verifica della griglia di conformità (senza potere decisionale). |
+
+### Fasi del processo (F0–F5)
 
 | Fase | Cosa succede | Procedura | Dove finisce |
 |---|---|---|---|
-| F0 | Creazione del manuale, materiali, ticket | `nuovo-manuale`, `nuova-versione`, `aggiorna-ticket` | cartella del manuale, `_sorgenti/`, JIRA |
-| F1 | Gap analysis: domande numerate per lo SME | `gap-analysis` | `_lavorazione/gap-analysis/` |
-| — | Lo SME risponde (lavoro umano) | — | `_lavorazione/gap-analysis/` |
-| F2 | Proposta di indice con abstract; poi il parere, non vincolante | `indice` | `_lavorazione/indice/` |
-| F3 | Redazione, un capitolo alla volta, su richiesta | `redigi` | `01..05/` |
-| F3 | Apertura della revisione tracciata | `avvia-revisione` | `stato-manuale.md` |
-| F3 | Copia di lavoro per i revisori | `esporta` | `_esportazione/` (locale) |
-| F3 | Analisi di una revisione stakeholder (`.docx`) | `revisione` | `_lavorazione/gap-analysis/` |
-| F3 | Integrazione delle variazioni approvate | `redigi` | `01..05/` |
-| F4 | Pubblicazione sul Developer Portal (lavoro umano), poi attestazione | `pubblicato-in-prod` | `stato-manuale.md` |
-| F4.5 | Attestazione di conformità sul manuale pubblicato | `valuta-conformita` | `_lavorazione/conformita/` |
+| **F0** | Kick-off, fornitura/certificazione materiali (`SME`, `Product PM`), Questionario di Contesto, dichiarazione di eventuali `approvazioni_esterne`, creazione manuale e ticket JIRA | `nuovo-manuale`, `nuova-versione`, `aggiorna-ticket` | cartella del manuale, `_sorgenti/`, JIRA |
+| **F1** | Gap analysis sul materiale sorgente con domande numerate per lo SME; risposte SME a chiusura del gate (#06) | `gap-analysis` *(AI)* · risposte SME *(umano)* | `_lavorazione/gap-analysis/` |
+| **F2** | Proposta di indice strutturato con abstract; raccolta e registrazione del **parere non vincolante** (Accountable `HTV`, consultati `Product PM`, `SME`, `TDPM`; gate #08) | `indice` | `_lavorazione/indice/` |
+| **F3** | Redazione per capitoli (framework TechDocs), autocontrollo (nessun `[Da verificare]` irrisolto), avvio revisione tracciata, esportazione HTML locale per revisioni **tecnica (`SME`)**, **editoriale (`HTV`)** e **standard/piattaforma (`TDPM`)**, analisi dei `.docx` e integrazione modifiche | `redigi`, `avvia-revisione`, `esporta`, `revisione` | `01..05/`, `stato-manuale.md`, `_esportazione/`, `_lavorazione/gap-analysis/` |
+| **F3.7** *(opzionale)* | Solo se in F0 sono stati dichiarati stakeholder esterni: approvazione formale **un atto/ticket per ente** (`20.1`, `20.2`, …); eventuale rientro in F3 su rilievi o diniego | *(lavoro umano su pacchetto esportato + JIRA)* | `_lavorazione/`, JIRA |
+| **F4** | Approvazione finale vincolante («visto si stampi» del `Product PM`, gate #21), pubblicazione operativa sul Developer Portal (`TDPM`) e attestazione dello stato | `pubblicato-in-prod` | `stato-manuale.md`, Developer Portal |
+| **F4.5** | Attestazione post-pubblicazione su tre assi (framework TechDocs, qualità editoriale/veridicità, processo HITL): **constata, non autorizza**. Verdetto `✅` chiude il ciclo; `🟡` chiude con rilievi verso F5; `🔴` obbliga a **remediation tracciata** (rientro in F3, ticket #25) senza revocare la pubblicazione | `valuta-conformita` | `_lavorazione/conformita/` |
+| **F5** | Manutenzione post-rilascio e analisi di impatto (nuove release, cambi API/normativi, feedback) per decidere tra aggiornamento nella versione corrente o nuova versione | `avvia-revisione` oppure `nuova-versione` | `_lavorazione/`, nuova versione sorella |
+
+### Gate e natura delle validazioni
+
+| Atto | Obbligatorio? | Vincolante? |
+|---|---|---|
+| **F1** — Risposte SME ai gap (#06) | Sì: sblocca la proposta di indice | Sì come gate operativo di passaggio a F2 |
+| **F2** — Parere sull'indice (#08) | Sì: senza parere registrato non si redige | **No**: i rilievi non bloccano F3; l'indice resta un'ipotesi di lavoro rivedibile tracciandone le divergenze |
+| **F3.7** — Approvazione stakeholder esterni (#20.N) | **No**: si applica solo se dichiarati in F0 | **Sì**: un'approvazione per ente; senza l'assenso di tutti non si pubblica e il Product PM non può surrogarla |
+| **F4** — «Visto si stampi» del Product PM (#21) | Sì | **Sì**: presuppone chiuse le revisioni F3 e le eventuali F3.7, ed è necessario per pubblicare |
+| **F4.5** — Attestazione di conformità (#24) | Sì | **Non è un gate autorizzativo**: constata a posteriori; un `🔴` non ritira il manuale online ma impone una remediation tracciata |
 
 Esempio, Fase 2:
 
@@ -268,10 +296,11 @@ python3 kit/tools/stato.py                                  # tutti i manuali
 python3 kit/tools/stato.py --manuale prodotto-a/manuale-integratori/v1.0.0
 ```
 
-Confronta la colonna `Stato` di `ticket-jira.md`, che aggiorna l'umano
-rispecchiando la board JIRA, con gli artefatti presenti nel manuale, e segnala
-le incoerenze (esce con 2 se ne trova). L'agente lo usa per sapere a che punto
-è il lavoro; le incoerenze le segnala, non le risolve da solo.
+Confronta la colonna `Stato` di `ticket-jira.md`, specchio della board JIRA
+(aggiornato dall'umano o sincronizzato dall'agente via `ticket.py`), con gli
+artefatti presenti nel manuale, e segnala le incoerenze (esce con 2 se ne
+trova). L'agente lo usa per sapere a che punto è il lavoro; le incoerenze le
+segnala, non le risolve da solo.
 
 ## Aggiornare il kit
 
