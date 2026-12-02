@@ -1,4 +1,4 @@
-# pagopa-techdocs-kit
+# PagoPA TechDocs Kit
 
 Prodotto della **Service Line Portals & Tools** di **PagoPA**, creato per
 sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti PagoPA per il **[Developer Portal](https://developer.pagopa.it)**.
