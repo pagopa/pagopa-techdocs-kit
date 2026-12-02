@@ -8,7 +8,7 @@ compatibility: Richiede una harness con la capacità di creare issue su JIRA (es
 
 Crea su JIRA i ticket ancora marcati `<PROGETTO>-XXX` nell'elenco del manuale,
 **uno alla volta**, e scrive nel file la chiave assegnata. Non crea mai epiche e
-non modifica mai la colonna `Stato`.
+aggiorna la colonna `Stato` **solo** con lo stato reale letto dalla board JIRA.
 
 ## Capacità richiesta
 
@@ -48,11 +48,21 @@ Ripeti, finché il tool non dice che non c'è più nulla da creare:
    rappresenta). Le dipendenze «bloccato da» si collegano quando i ticket
    bloccanti hanno già una chiave.
 
-3. **Scrivi la chiave** assegnata da JIRA:
+3. **Scrivi la chiave (e lo stato reale) nel file:**
 
    ```
-   python3 kit/tools/ticket.py imposta --manuale <…> --riga <riga> --chiave <CHIAVE>
+   python3 kit/tools/ticket.py imposta --manuale <…> --riga <riga> --chiave <CHIAVE> --stato "<Stato JIRA>"
    ```
+
+   Per riallineare la colonna `Stato` di ticket già creati con lo stato reale
+   letto dalla board JIRA:
+
+   ```
+   python3 kit/tools/ticket.py stato --manuale <…> --riga <riga> --stato "<Stato JIRA>"
+   ```
+
+   Non inventare stati né modificare la colonna `Stato` per nascondere o sanare
+   un'incoerenza `❌` segnalata da `stato.py`.
 
 4. Se la creazione su JIRA **fallisce**, fermati subito: non proseguire con i
    ticket successivi e non scrivere chiavi.
@@ -82,5 +92,5 @@ Poi si creano come gli altri.
 
 ## Al termine
 
-Esito sintetico: quanti ticket creati, con le chiavi, e quelli saltati con il
-motivo. La colonna `Stato` resta all'umano, che la aggiorna dalla board.
+Esito sintetico: quanti ticket creati, con le chiavi e gli stati sincronizzati
+dalla board, e quelli saltati con il motivo.

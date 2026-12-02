@@ -20,7 +20,8 @@
 >   volta).
 > - L'**epica esiste già** ed è quella indicata sopra: i ticket vi si agganciano,
 >   non se ne crea una seconda.
-> - La colonna `Stato` la aggiorna l'umano, con gli stati reali della board.
+> - La colonna `Stato` rispecchia gli stati reali della board JIRA (aggiornata
+>   automaticamente in sincronia con JIRA o dall'umano).
 > - Il ticket 25 si crea solo con verdetto di conformità 🔴; le righe 20.N si
 >   sostituiscono con una riga per ente dichiarato (o si eliminano, se non ce ne
 >   sono); ogni nuova iterazione di revisione aggiunge una coppia 17.k/18.k.
@@ -49,7 +50,7 @@ resta aperto finché la remediation (ticket 25) non è conclusa.
 ### Legenda stati della board
 
 Gli stati del workflow JIRA, con la categoria che decide se un ticket è chiuso.
-Se sulla board ne compaiono altri, li aggiunge l'umano.
+Se sulla board ne compaiono altri, si aggiungono qui con i valori reali osservati.
 
 | Stato sulla board | Conta come | Note |
 | --- | --- | --- |

@@ -28,7 +28,7 @@ esempi riusabili, risposte rapide. Profilo completo del lettore:
 | `kit/knowledge/processo/griglia-conformita.md` | Rubrica di conformità (framework TechDocs + processo HITL): criteri, severità, calcolo del verdetto | Quando attesti la conformità di un manuale **già pubblicato** (procedura `valuta-conformita`, fase F4.5) |
 | `kit/knowledge/processo/hitl.md` | Processo HITL: fasi F0–F5 e attestazione di conformità F4.5, ruoli (Product PM, TDPM, SME, HTV, AI) e matrice RACI | Quando serve sapere **chi** decide, valida o approva un passaggio (governance, non contenuto) |
 | `kit/knowledge/processo/ticket-jira.md` | Come si traccia su JIRA il ciclo di un manuale: istanza, ticket ripetibili, gate, mappe RACI e stato, convenzioni | Quando si pianifica o si traccia il lavoro su un manuale a livello di progetto. L'elenco dei ticket è in `kit/template/ticket-jira.md` |
-| `<manuale>/_lavorazione/ticket-jira.md` | Istanza dei ticket del manuale, con la colonna `Stato` allineata alla board JIRA | Quando serve sapere **a che punto è** il lavoro (quale fase è in corso, quali gate sono chiusi). Sola lettura: la colonna `Stato` la aggiorna l'umano |
+| `<manuale>/_lavorazione/ticket-jira.md` | Istanza dei ticket del manuale, con la colonna `Stato` allineata alla board JIRA | Quando serve sapere **a che punto è** il lavoro (quale fase è in corso, quali gate sono chiusi) o per sincronizzare chiavi e stati reali dalla board JIRA |
 
 Non caricare i file knowledge "per sicurezza": leggili quando servono alla
 fase in corso.
@@ -191,11 +191,14 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
   - `_lavorazione/conformita/` — report prodotti da `valuta-conformita`.
   - `_lavorazione/ticket-jira.md` — elenco dei ticket JIRA del ciclo HITL,
     generato da `nuovo-manuale` o `nuova-versione`. La colonna `Stato`
-    rispecchia gli stati reali della board: **la aggiorna l'umano, l'AI la
-    legge** per valutare l'avanzamento. In caso di divergenza con
-    `stato-manuale.md`, prevale la board e la divergenza va segnalata. La
-    colonna `Stato` e la «Legenda stati della board» **non si modificano mai**:
-    sono input umani.
+    rispecchia gli stati reali della board JIRA: l'AI la legge per valutare
+    l'avanzamento e la aggiorna **automaticamente** (tramite
+    `kit/tools/ticket.py`) **solo** con lo stato reale letto dalla board JIRA
+    (dopo creazione, transizione o sincronizzazione da JIRA), mai con valori
+    dedotti, inventati o usati per sanare d'iniziativa un'incoerenza `❌`. In
+    caso di divergenza con `stato-manuale.md`, prevale la board e la divergenza
+    va segnalata. La «Legenda stati della board» si aggiorna solo con gli stati
+    reali osservati sul workflow JIRA del progetto.
 - `01..05/` — capitoli pubblicabili. Scrivere qui SOLO in Fase 3. Un file per
   unità di contenuto, nominato `<N>.<M> - <slug-del-titolo>.md`, con `N` il
   numero della sezione (`2.3 - come-creare-un-avviso.md` in `02-tutorial/`): il

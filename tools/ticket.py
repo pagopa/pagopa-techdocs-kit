@@ -4,19 +4,24 @@
     prossimo    il prossimo ticket da creare su JIRA (`<PROGETTO>-XXX`), con
                 titolo, campi e testo del dettaglio da riportare nel ticket
     imposta     sostituisce `<PROGETTO>-XXX` con la chiave assegnata da JIRA
+                (e opzionalmente aggiorna la colonna `Stato` con `--stato`)
+    stato       aggiorna la colonna `Stato` di un ticket già creato con lo
+                stato reale letto dalla board JIRA
     enti        sostituisce la riga generica 20.N con una riga per ogni ente di
                 `approvazioni_esterne` (o la elimina, con --nessuno)
     iterazione  aggiunge la coppia 17.k/18.k per una nuova iterazione di revisione
 
-Il tool non crea nulla su JIRA: la creazione la fa l'agente con la capacità di
-scrittura su JIRA della propria harness, un ticket alla volta, chiamando
-`prossimo` prima e `imposta` dopo ogni creazione. Non tocca mai la colonna
-`Stato`, che è dell'umano.
+Il tool non crea nulla su JIRA: la creazione e le transizioni le fa l'agente
+con la capacità di scrittura su JIRA della propria harness, un ticket alla
+volta, chiamando `prossimo` prima e `imposta` dopo ogni creazione, e
+sincronizzando la colonna `Stato` con `stato` solo a partire dallo stato reale
+letto sulla board JIRA.
 
 Uso (dalla radice del repository dei manuali):
 
     python3 kit/tools/ticket.py prossimo --manuale P
-    python3 kit/tools/ticket.py imposta --manuale P --riga 5 --chiave ABC-905
+    python3 kit/tools/ticket.py imposta --manuale P --riga 5 --chiave ABC-905 [--stato "Da completare"]
+    python3 kit/tools/ticket.py stato --manuale P --riga 5 --stato "Completata"
     python3 kit/tools/ticket.py enti --manuale P
     python3 kit/tools/ticket.py iterazione --manuale P
 
@@ -188,15 +193,43 @@ def imposta(a, ist: Istanza) -> dict:
         )
     if a.chiave in ist.chiavi_reali() or a.chiave == ist.epica[0]:
         raise k.ErroreKit(f"la chiave {a.chiave} è già usata in questo elenco")
-    c_num, c_tit = ist.col("#"), ist.col("titolo")
+    if a.stato is not None and (not a.stato.strip() or "|" in a.stato):
+        raise k.ErroreKit("lo stato deve essere non vuoto e non può contenere '|'")
+    c_num, c_tit, c_stato = ist.col("#"), ist.col("titolo"), ist.col("stato")
     for i, celle in ist.ticket():
         if celle[c_num] == a.riga:
             if ist.segnaposto not in celle[c_tit]:
                 raise k.ErroreKit(f"la riga {a.riga} ha già una chiave: {celle[c_tit][:40]}…")
             celle[c_tit] = celle[c_tit].replace(ist.segnaposto, a.chiave, 1)
+            if a.stato is not None:
+                celle[c_stato] = a.stato.strip()
             ist.righe[i] = unisci(celle)
             ist.salva(a.dry_run)
-            return {"riga": a.riga, "chiave": a.chiave, "titolo": celle[c_tit]}
+            esito = {"riga": a.riga, "chiave": a.chiave, "titolo": celle[c_tit]}
+            if a.stato is not None:
+                esito["stato"] = celle[c_stato]
+            return esito
+    raise k.ErroreKit(f"nessuna riga {a.riga!r} nel riepilogo")
+
+
+def stato(a, ist: Istanza) -> dict:
+    nuovo = a.stato.strip()
+    if not nuovo or "|" in nuovo:
+        raise k.ErroreKit("lo stato deve essere non vuoto e non può contenere '|'")
+    c_num, c_tit, c_stato = ist.col("#"), ist.col("titolo"), ist.col("stato")
+    proc = processo_di(ist.manuale)
+    non_creato = set(proc["board"]["non_creato"])
+    for i, celle in ist.ticket():
+        if celle[c_num] == a.riga:
+            if ist.segnaposto in celle[c_tit] and nuovo.lower() not in non_creato:
+                raise k.ErroreKit(
+                    f"la riga {a.riga} ha ancora il segnaposto {ist.segnaposto}: "
+                    "non può avere uno stato di board JIRA"
+                )
+            celle[c_stato] = nuovo
+            ist.righe[i] = unisci(celle)
+            ist.salva(a.dry_run)
+            return {"riga": a.riga, "stato": nuovo, "titolo": celle[c_tit]}
     raise k.ErroreKit(f"nessuna riga {a.riga!r} nel riepilogo")
 
 
@@ -286,7 +319,12 @@ def main() -> int:
     p = sub.add_parser("imposta", parents=[comuni])
     p.add_argument("--riga", required=True, help="valore della colonna # (es. 5, 17.1, 20.2)")
     p.add_argument("--chiave", required=True)
+    p.add_argument("--stato", help="stato reale letto dalla board JIRA")
     p.set_defaults(funzione=imposta)
+    p = sub.add_parser("stato", parents=[comuni])
+    p.add_argument("--riga", required=True, help="valore della colonna # (es. 5, 17.1, 20.2)")
+    p.add_argument("--stato", required=True, help="stato reale letto dalla board JIRA")
+    p.set_defaults(funzione=stato)
     p = sub.add_parser("enti", parents=[comuni])
     p.add_argument("--nessuno", action="store_true",
                    help="il kick-off ha dichiarato che non ci sono stakeholder esterni")
