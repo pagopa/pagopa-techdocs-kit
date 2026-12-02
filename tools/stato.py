@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stato dei manuali: ticket JIRA, artefatti di processo, incoerenze.
 
-Per ogni manuale con `_lavorazione/ticket-jira.md` legge la colonna `Stato` (la
-aggiorna l'umano) e, per ogni ticket concluso, verifica che l'artefatto di
+Per ogni manuale con `_lavorazione/ticket-jira.md` legge la colonna `Stato`
+(specchio della board JIRA) e, per ogni ticket concluso, verifica che l'artefatto di
 processo atteso esista davvero. Le regole vengono dalla versione di processo
 dichiarata in `stato-manuale.md` (`kit/dati/processo/<versione>.toml`).
 

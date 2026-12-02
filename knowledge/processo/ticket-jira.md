@@ -154,8 +154,11 @@ che trova ancora un «[Da verificare]» dimenticato in un capitolo riscritto.
 
 La colonna **`Stato`** del riepilogo è lo specchio locale della board JIRA:
 
-- **La aggiorna l'umano, mai l'AI.** JIRA resta la fonte di verità; l'istanza
-  ne è una copia consultabile senza aprire la board.
+- **La aggiorna l'umano oppure l'AI in sincronia con la board JIRA.** JIRA resta
+  la fonte di verità; l'istanza ne è una copia consultabile senza aprire la
+  board. L'AI la aggiorna tramite `kit/tools/ticket.py` solo con lo stato reale
+  letto da JIRA (mai con valori dedotti o inventati, e mai per sanare
+  d'iniziativa un'incoerenza `❌`).
 - **I valori sono gli stati reali della board**, scritti come appaiono su JIRA.
   Non esiste un vocabolario parallelo.
 - **Valore iniziale `—`**: ticket non ancora creato su JIRA.
@@ -170,7 +173,7 @@ La colonna **`Stato`** del riepilogo è lo specchio locale della board JIRA:
 
 La **«Legenda stati della board»** dell'istanza associa a ogni stato una
 categoria (non creato, da fare, concluso, annullato). La si completa con gli
-stati del progetto JIRA di destinazione; anche questa la scrive l'umano.
+stati reali osservati sul progetto JIRA di destinazione.
 
 **Gate** del processo: 6 (risposte SME prima dell'indice), 8 (parere prima della
 redazione), 20.N (approvazioni esterne prima dell'approvazione finale), 21
