@@ -33,15 +33,20 @@ esempi riusabili, risposte rapide. Profilo completo del lettore:
 Non caricare i file knowledge "per sicurezza": leggili quando servono alla
 fase in corso.
 
-## Procedure
+## Procedure e tools
 
 Le procedure del lavoro (gap analysis, indice, redazione, revisione, …) sono
-Agent Skills in `.agents/skills/`, generate dal kit. Si citano **per nome**
-(«la procedura `indice`»); come si invocano dipende dall'ambiente in uso.
+Agent Skills generate dal kit (`.agents/skills/` e `.claude/skills/`). Si
+citano **per nome** («la procedura `indice`»); come si invocano dipende
+dall'ambiente in uso.
 
 Ogni procedura verifica da sé le proprie precondizioni. Anche quando una
 procedura sembra pertinente, **non passare mai alla fase successiva senza
 richiesta esplicita dell'utente**.
+
+Tutti gli script `python3 kit/tools/...` vanno eseguiti **dalla radice del
+repository dei manuali** (oppure passando esplicitamente `--radice <percorso>`),
+mai da dentro `kit/` o dalla cartella di un singolo manuale senza `--radice`.
 
 ## Stato dei manuali a inizio sessione
 

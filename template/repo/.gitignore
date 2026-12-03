@@ -1,0 +1,14 @@
+# File locali e temporanei
+.DS_Store
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+
+# Credenziali locali
+.env
+.env.*
+!.env.example
+
+# Esportazioni HTML locali per la revisione
+_esportazione/

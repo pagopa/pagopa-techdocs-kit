@@ -102,7 +102,7 @@ nell'origine restano com'è (D3).
 
 1. **Gate.** `CLAUDE.md:173` elenca «8, 20, 22»; `stato-ticket.py` applica
    `{6, 8, 22}`, coerente con il template ticket e con `04`. **Nel kit: 6, 8,
-   22 più i 21.5.N**, con il 20 come attestazione post-pubblicazione.
+   21 più i 20.N**, con il 24 come attestazione post-pubblicazione.
 2. **Versione di processo citata.** `CLAUDE.md:66` cita «processo HITL v1.6».
    **Nel kit**: nessuna citazione di versione nella prosa, il processo è il 1.0.
 3. **Comandi in sintassi Claude nella knowledge.** `03`, `04`, il template

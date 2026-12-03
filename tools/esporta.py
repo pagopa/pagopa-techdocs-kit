@@ -474,7 +474,11 @@ def esporta_html(a) -> int:
 # --- push ----------------------------------------------------------------------
 
 def git(radice: Path, *argomenti: str, controlla: bool = True) -> subprocess.CompletedProcess:
-    esito = subprocess.run(["git", "-C", str(radice), *argomenti], capture_output=True, text=True)
+    esito = subprocess.run(
+        ["git", "-c", f"safe.directory={radice.resolve()}", "-C", str(radice), *argomenti],
+        capture_output=True,
+        text=True,
+    )
     if controlla and esito.returncode:
         raise k.ErroreKit(f"git {' '.join(argomenti)}: {esito.stderr.strip() or esito.stdout.strip()}")
     return esito
