@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="t"><title id="t">TechDocs Kit</title><g transform="translate(0 0) scale(1.0)">
+  <defs>
+    <linearGradient id="mbg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B8CF0"/><stop offset="1" stop-color="#004C99"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#mbg)"/>
+  <path d="M21 15.5h15.5l9 9V45a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V18.5a3 3 0 0 1 3-3Z" fill="#fff" fill-opacity=".32" transform="translate(-4.5 -4)"/>
+  <path d="M21 15.5h15.5l9 9V45a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V18.5a3 3 0 0 1 3-3Z" fill="#fff"/>
+  <path d="M36.5 15.5v6a3 3 0 0 0 3 3h6Z" fill="#B7D6F7"/>
+  <rect x="22.5" y="27" width="16" height="3" rx="1.5" fill="#0066CC"/>
+  <rect x="22.5" y="33" width="10" height="3" rx="1.5" fill="#0066CC" fill-opacity=".45"/>
+  <rect x="22.5" y="39" width="7" height="3" rx="1.5" fill="#0066CC" fill-opacity=".45"/>
+  <circle cx="44" cy="44" r="10.5" fill="#00C5CA" stroke="#004C99" stroke-width="0"/>
+  <circle cx="44" cy="44" r="10.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="m39.2 44.2 3.3 3.3 6.4-6.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>
