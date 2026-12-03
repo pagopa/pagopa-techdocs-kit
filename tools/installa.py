@@ -8,8 +8,9 @@ script genera, alla radice di quel repository, i file che le harness leggono:
 - `.agents/skills/`  una cartella per ogni procedura di `kit/procedure/`;
 - adapter harness    predefiniti: `claude` (`.claude/skills/`) e `gemini`
                      (`.gemini/settings.json` con `context.fileName` → `AGENTS.md`).
-                     Opzionali: `copilot` (`.github/copilot-instructions.md`) e
-                     `codex` (`agents/openai.yaml` nelle skill).
+                     Opzionali: `copilot` (`.github/copilot-instructions.md`),
+                     `codex` (`agents/openai.yaml` nelle skill) e `opencode`
+                     (`.opencode/commands/`).
 
 Le procedure installate sono elencate in `.kit-installate`: a ogni esecuzione
 quelle non più presenti nel kit vengono rimosse, mentre le skill che il kit
@@ -202,7 +203,7 @@ def main() -> int:
     parser.add_argument(
         "--adapter",
         action="append",
-        help="adapter da installare separati da virgola: claude, gemini, copilot, codex, all, none "
+        help="adapter da installare separati da virgola: claude, gemini, copilot, codex, opencode, all, none "
              "(predefinito: claude,gemini)",
     )
     parser.add_argument(

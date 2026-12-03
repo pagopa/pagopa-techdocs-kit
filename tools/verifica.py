@@ -316,12 +316,25 @@ def verifica_tools() -> list[str]:
         chk(r.returncode == 0 and (repo / "README.md").read_text(encoding="utf-8") == "# Custom README\n",
             "installa.py --init ha sovrascritto README.md personalizzato")
 
-        # --adapter all (copilot + codex)
+        # --adapter all (copilot + codex + opencode)
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "all"], repo)
         chk(r.returncode == 0, f"installa.py --adapter all rc={r.returncode}: {r.stderr}")
         chk((repo / ".github" / "copilot-instructions.md").is_file(), "adapter copilot non generato")
         chk((repo / ".agents" / "skills" / "indice" / "agents" / "openai.yaml").is_file(),
             "adapter codex non generato")
+        oc_indice = repo / ".opencode" / "commands" / "indice.md"
+        oc_conf = repo / ".opencode" / "commands" / "valuta-conformita.md"
+        chk(oc_indice.is_file(), "adapter opencode non generato")
+        chk(oc_conf.is_file() and "subagent: true" in oc_conf.read_text(encoding="utf-8"),
+            "adapter opencode: valuta-conformita senza subagent: true")
+        r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
+        chk(r.returncode == 0 and "creato" not in r.stdout and "aggiornato" not in r.stdout,
+            f"adapter opencode non idempotente:\n{r.stdout}")
+        oc_indice.write_text("# Custom OpenCode command\n", encoding="utf-8")
+        r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
+        chk(r.returncode == 1, f"installa.py doveva bloccare comando opencode custom (rc={r.returncode})")
+        r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode", "--forza"], repo)
+        chk(r.returncode == 0, f"installa.py --adapter opencode --forza rc={r.returncode}: {r.stderr}")
 
         # --adapter none, protezione file non del kit e preservazione di .gemini/settings.json
         (repo / "AGENTS.md").write_text("# Custom AGENTS\n", encoding="utf-8")
