@@ -1,7 +1,54 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/pagopa-techdocs-kit-dark.svg">
+    <img src="docs/assets/logo/pagopa-techdocs-kit-light.svg" alt="PagoPA TechDocs Kit" width="560">
+  </picture>
+</p>
+
+<p align="center">
+  <strong>Il kit per scrivere la documentazione tecnica PagoPA con agenti AI e controllo umano.</strong>
+</p>
+
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Zero dipendenze" src="https://img.shields.io/badge/dipendenze-solo%20stdlib-00C5CA">
+  <img alt="AGENTS.md" src="https://img.shields.io/badge/standard-AGENTS.md-0066CC">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-11%20procedure-0066CC">
+  <img alt="Processo HITL 1.0" src="https://img.shields.io/badge/processo%20HITL-1.0-17324D">
+  <a href="https://developer.pagopa.it"><img alt="Developer Portal" src="https://img.shields.io/badge/pubblica%20su-Developer%20Portal-0066CC"></a>
+</p>
+
+<p align="center">
+  <a href="#come-funziona">Come funziona</a> ·
+  <a href="#installazione-in-un-repository-dei-manuali">Installazione</a> ·
+  <a href="#creare-un-manuale">Creare un manuale</a> ·
+  <a href="#il-processo">Il processo</a> ·
+  <a href="#struttura-del-kit">Struttura</a>
+</p>
+
+---
+
 # PagoPA TechDocs Kit
 
 Prodotto della **Service Line Portals & Tools** di **PagoPA**, creato per
 sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti PagoPA per il **[Developer Portal](https://developer.pagopa.it)**.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🧠 Brain</h3>
+      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), undici procedure come Agent Skills.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🛠️ Tools</h3>
+      Script Python deterministici, solo libreria standard: stesso risultato con qualunque harness e modello.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🔌 Adapters</h3>
+      Claude Code, Gemini CLI, GitHub Copilot, Codex e OpenCode partono dagli stessi sorgenti.
+    </td>
+  </tr>
+</table>
 
 
 Il kit è **indipendente dalla harness e dal modello**: lo stesso impianto
@@ -14,6 +61,7 @@ knowledge editoriale (framework TechDocs) e di processo (workflow HITL), le
 procedure, i template e i tools deterministici. **Non contiene manuali**: i
 manuali vivono in repository separati che includono il kit come submodule.
 
+> [!NOTE]
 > **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.0, le
 > undici procedure e i tools sono nel kit. La procedura `indice` è validata su
 > più harness; gli scenari dei blocchi 1–5 sono da provare (vedi
@@ -56,6 +104,22 @@ repository-manuali/
 3. L'agente legge il contratto all'avvio, consulta la knowledge in `kit/` quando
    serve e usa le procedure quando gliele chiedi.
 
+```mermaid
+flowchart LR
+    KIT[("📦 kit/<br/>submodule")] -->|installa.py| GEN["📄 AGENTS.md<br/>📁 .agents/skills/<br/>🔌 adapter"]
+    GEN --> H{{"🤖 Harness<br/>Copilot · Codex · Gemini<br/>Claude Code · OpenCode"}}
+    H -->|procedure| M["📚 &lt;prodotto&gt;/&lt;manuale&gt;/&lt;versione&gt;"]
+    H -->|tools deterministici| M
+    U(["👤 HTV, SME,<br/>TDPM, Product PM"]) <-->|richieste e approvazioni| H
+
+    classDef kit fill:#0066CC,stroke:#004C99,color:#fff
+    classDef gen fill:#E6F0FA,stroke:#0066CC,color:#17324D
+    classDef human fill:#00C5CA,stroke:#00A3A8,color:#0B1F33
+    class KIT kit
+    class GEN,M gen
+    class U human
+```
+
 `AGENTS.md`, `.agents/skills/`, `.claude/skills/` e la voce `context.fileName`
 in `.gemini/settings.json` sono **generati**: non si modificano a mano nel
 repository dei manuali. Ogni modifica si fa nel kit e si propaga reinstallando.
@@ -80,12 +144,14 @@ Una harness è compatibile se legge `AGENTS.md` e le Agent Skills da
 
 | Harness | Legge `AGENTS.md` | Legge `.agents/skills/` | Invocazione esplicita di una procedura |
 |---|---|---|---|
-| GitHub Copilot CLI | sì | sì | `/indice` |
-| GitHub Copilot IDE | tramite `--adapter copilot` (`.github/copilot-instructions.md`) | — | istruzioni di repository |
-| Codex | sì | sì | `$indice` (metadati `agents/openai.yaml` con `--adapter codex`) |
-| Gemini CLI | sì (`.gemini/settings.json` predefinito) | sì | no: la propone il modello, l'utente conferma |
-| Claude Code | sì, se manca `CLAUDE.md` | tramite adapter predefinito (`.claude/skills/`) | `/indice` |
-| OpenCode | sì | sì | `@indice` (`/indice` con `--adapter opencode`) |
+| GitHub Copilot CLI | ✅ sì | ✅ sì | `/indice` |
+| GitHub Copilot IDE | 🔌 tramite `--adapter copilot` (`.github/copilot-instructions.md`) | — | istruzioni di repository |
+| Codex | ✅ sì | ✅ sì | `$indice` (metadati `agents/openai.yaml` con `--adapter codex`) |
+| Gemini CLI | ✅ sì (`.gemini/settings.json` predefinito) | ✅ sì | no: la propone il modello, l'utente conferma |
+| Claude Code | ✅ sì, se manca `CLAUDE.md` | 🔌 tramite adapter predefinito (`.claude/skills/`) | `/indice` |
+| OpenCode | ✅ sì | ✅ sì | `@indice` (`/indice` con `--adapter opencode`) |
+
+✅ supporto nativo · 🔌 tramite adapter generato da `installa.py`
 
 I dettagli sugli adapter (`claude` e `gemini` attivi di default; `copilot`,
 `codex` e `opencode` opzionali) sono in [`adapters/README.md`](adapters/README.md).
@@ -109,9 +175,11 @@ git add -A
 git commit -m "Installazione del kit"
 ```
 
-Il kit **deve** stare in `kit/`: il contratto cita i percorsi `kit/…`, e
-`installa.py` si rifiuta di procedere se trova il kit altrove. Con `--init`
-crea anche `.gitignore` e `README.md` da `template/repo/` (solo se non
+> [!IMPORTANT]
+> Il kit **deve** stare in `kit/`: il contratto cita i percorsi `kit/…`, e
+> `installa.py` si rifiuta di procedere se trova il kit altrove.
+
+Con `--init` crea anche `.gitignore` e `README.md` da `template/repo/` (solo se non
 esistono già).
 
 Se il kit è un repository locale, `git submodule add` richiede
@@ -207,8 +275,34 @@ e [`knowledge/processo/griglia-conformita.md`](knowledge/processo/griglia-confor
 
 Ogni manuale dichiara in `stato-manuale.md` la versione di processo che segue
 (`dati/processo/1.0.toml`): un aggiornamento del kit non cambia i gate di un
-manuale in corso. **Non si passa mai alla fase successiva senza una richiesta
-esplicita** di chi lavora con l'agente.
+manuale in corso.
+
+> [!IMPORTANT]
+> **Non si passa mai alla fase successiva senza una richiesta esplicita** di chi
+> lavora con l'agente.
+
+```mermaid
+flowchart LR
+    F0["<b>F0</b><br/>Kick-off<br/>e materiali"] --> F1["<b>F1</b><br/>Gap analysis"]
+    F1 -->|"🔒 #06 risposte SME"| F2["<b>F2</b><br/>Indice"]
+    F2 -->|"💬 #08 parere"| F3["<b>F3</b><br/>Redazione<br/>e revisioni"]
+    F3 -.->|"se dichiarati in F0"| F37["<b>F3.7</b><br/>Stakeholder<br/>esterni"]
+    F37 -->|"🔒 #20.N"| F4
+    F3 --> F4["<b>F4</b><br/>🔒 #21 visto si stampi<br/>e pubblicazione"]
+    F4 -->|"pubblicato"| F45["<b>F4.5</b><br/>Conformità"]
+    F45 -->|"✅ / 🟡"| F5["<b>F5</b><br/>Manutenzione"]
+    F45 -.->|"🔴 remediation"| F3
+    F5 -.->|"nuova versione"| F0
+
+    classDef ai fill:#E6F0FA,stroke:#0066CC,color:#17324D
+    classDef gate fill:#0066CC,stroke:#004C99,color:#fff
+    classDef opt fill:#fff,stroke:#00C5CA,stroke-dasharray:4 3,color:#17324D
+    class F0,F1,F2,F3,F5 ai
+    class F4,F45 gate
+    class F37 opt
+```
+
+🔒 gate vincolante · 💬 parere non vincolante · tratteggio: percorso opzionale o di rientro
 
 ### Ruoli HITL
 
@@ -261,6 +355,20 @@ di sistema e descrizione di che cosa è cambiato e perché.
 
 I revisori non lavorano sul Markdown ma su un documento condiviso:
 
+```mermaid
+flowchart LR
+    A["📝 Markdown<br/>del manuale"] -->|esporta| B["🌐 HTML<br/>locale"]
+    B -->|copia e incolla| C["📄 Google Doc<br/>condiviso"]
+    C -->|"commenti e suggerimenti<br/>SME · TDPM · Product PM"| D["⬇️ .docx in<br/>_sorgenti/revisioni/"]
+    D -->|revisione| E["🔍 Gap analysis<br/>di revisione"]
+    E -->|redigi| A
+
+    classDef step fill:#E6F0FA,stroke:#0066CC,color:#17324D
+    classDef human fill:#00C5CA,stroke:#00A3A8,color:#0B1F33
+    class A,B,D,E step
+    class C human
+```
+
 1. **Esporta** il manuale:
 
    > Esporta il manuale prodotto-a/manuale-integratori/v1.0.0
@@ -298,6 +406,9 @@ remote = "origin"
 branch = "main"
 url = "git@github.com:organizzazione/repo-manuali.git"   # facoltativo
 ```
+
+> [!TIP]
+> Il push non è mai automatico né forzato.
 
 Prima del push l'agente mostra le modifiche non committate e propone un
 messaggio di commit, che fa **solo con la tua conferma**. Il push fallisce,
@@ -390,3 +501,10 @@ dalla radice del kit).
 - Un cambiamento ai gate, ai ticket o agli artefatti attesi è una **nuova
   versione di processo** (`dati/processo/<versione>.toml`), non una modifica di
   quella in uso (D8).
+
+---
+
+<p align="center">
+  <img src="docs/assets/logo/techdocs-kit-mark.svg" alt="" width="40"><br>
+  <sub><strong>PagoPA TechDocs Kit</strong> · Service Line Portals &amp; Tools · <a href="https://developer.pagopa.it">developer.pagopa.it</a></sub>
+</p>
