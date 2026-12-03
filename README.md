@@ -15,6 +15,7 @@
   <img alt="AGENTS.md" src="https://img.shields.io/badge/standard-AGENTS.md-0066CC">
   <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-11%20procedure-0066CC">
   <img alt="Processo HITL 1.0" src="https://img.shields.io/badge/processo%20HITL-1.0-17324D">
+  <a href="LICENSE"><img alt="Licenza CC BY-NC 4.0" src="https://img.shields.io/badge/licenza-CC%20BY--NC%204.0-EF9421?logo=creativecommons&logoColor=white"></a>
   <a href="https://developer.pagopa.it"><img alt="Developer Portal" src="https://img.shields.io/badge/pubblica%20su-Developer%20Portal-0066CC"></a>
 </p>
 
@@ -23,7 +24,8 @@
   <a href="#installazione-in-un-repository-dei-manuali">Installazione</a> ·
   <a href="#creare-un-manuale">Creare un manuale</a> ·
   <a href="#il-processo">Il processo</a> ·
-  <a href="#struttura-del-kit">Struttura</a>
+  <a href="#struttura-del-kit">Struttura</a> ·
+  <a href="#licenza">Licenza</a>
 </p>
 
 ---
@@ -501,6 +503,16 @@ dalla radice del kit).
 - Un cambiamento ai gate, ai ticket o agli artefatti attesi è una **nuova
   versione di processo** (`dati/processo/<versione>.toml`), non una modifica di
   quella in uso (D8).
+
+## Licenza
+
+Il kit è distribuito con licenza
+[Creative Commons Attribuzione - Non commerciale 4.0 Internazionale (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.it):
+puoi condividerlo e adattarlo citando la fonte, ma non per scopi commerciali.
+Il testo completo è nel file [`LICENSE`](LICENSE).
+
+Il logo PagoPA e i segni distintivi di PagoPA S.p.A. non sono coperti dalla
+licenza.
 
 ---
 
