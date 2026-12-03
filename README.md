@@ -7,7 +7,7 @@ sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti
 Il kit è **indipendente dalla harness e dal modello**: lo stesso impianto
 funziona con qualunque ambiente che legga gli standard aperti `AGENTS.md` e
 [Agent Skills](https://agentskills.io) — GitHub Copilot CLI, Codex, Gemini CLI,
-Claude Code e altri.
+Claude Code, OpenCode e altri.
 
 Contiene il *come si lavora*: il contratto operativo dell'agente AI, la
 knowledge editoriale (framework TechDocs) e di processo (workflow HITL), le
@@ -85,9 +85,10 @@ Una harness è compatibile se legge `AGENTS.md` e le Agent Skills da
 | Codex | sì | sì | `$indice` (metadati `agents/openai.yaml` con `--adapter codex`) |
 | Gemini CLI | sì (`.gemini/settings.json` predefinito) | sì | no: la propone il modello, l'utente conferma |
 | Claude Code | sì, se manca `CLAUDE.md` | tramite adapter predefinito (`.claude/skills/`) | `/indice` |
+| OpenCode | sì | sì | `@indice` (`/indice` con `--adapter opencode`) |
 
-I dettagli sugli adapter (`claude` e `gemini` attivi di default; `copilot` e
-`codex` opzionali) sono in [`adapters/README.md`](adapters/README.md).
+I dettagli sugli adapter (`claude` e `gemini` attivi di default; `copilot`,
+`codex` e `opencode` opzionali) sono in [`adapters/README.md`](adapters/README.md).
 
 In tutte le harness **basta chiedere in linguaggio naturale** («procedi con
 l'indice del manuale …»): l'invocazione esplicita è una comodità. Le procedure
@@ -134,7 +135,7 @@ adapter generati) sono già nel repository.
 ```bash
 python3 kit/tools/installa.py --dry-run                 # mostra cosa farebbe, senza scrivere
 python3 kit/tools/installa.py --init                    # crea anche .gitignore e README.md se assenti
-python3 kit/tools/installa.py --adapter all             # installa tutti gli adapter (claude, gemini, copilot, codex)
+python3 kit/tools/installa.py --adapter all             # installa tutti gli adapter (claude, gemini, copilot, codex, opencode)
 python3 kit/tools/installa.py --adapter none            # solo base (AGENTS.md + .agents/skills/)
 python3 kit/tools/installa.py --forza                   # sovrascrive file generabili non prodotti dal kit
 python3 kit/tools/installa.py --radice /percorso/repo-manuali
@@ -344,7 +345,7 @@ pagopa-techdocs-kit/
 ├── dati/processo/            il processo come dati: gate, ticket, artefatti (una versione per file)
 ├── procedure/<nome>/         una Agent Skill per procedura (SKILL.md)
 ├── template/                 template di manuale, repo (.gitignore, README.md), ticket, report
-├── adapters/                 generatori specifici per harness (claude, gemini, copilot, codex)
+├── adapters/                 generatori specifici per harness (claude, gemini, copilot, codex, opencode)
 ├── tools/                    script deterministici, solo libreria standard
 ├── esempi/                   repository di prova con un manuale fittizio e scenari di validazione
 └── docs/                     progettazione: architettura, decisioni, inventario

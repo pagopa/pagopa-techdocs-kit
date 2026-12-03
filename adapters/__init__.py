@@ -4,16 +4,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import claude, codex, copilot, gemini
+from . import claude, codex, copilot, gemini, opencode
 
 ADAPTER_PREDEFINITI = ("claude", "gemini")
-ADAPTER_DISPONIBILI = ("claude", "gemini", "copilot", "codex")
+ADAPTER_DISPONIBILI = ("claude", "gemini", "copilot", "codex", "opencode")
 
 _MODULI = {
     "claude": claude,
     "gemini": gemini,
     "copilot": copilot,
     "codex": codex,
+    "opencode": opencode,
 }
 
 

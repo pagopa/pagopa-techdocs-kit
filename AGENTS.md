@@ -36,7 +36,7 @@ Le decisioni di progetto (D1–D12) sono documentate in
 | `template/ticket-jira.md` | Elenco ticket del ciclo HITL istanziato da `tools/crea.py` |
 | `template/report-conformita.md` | Scheletro del report prodotto da `valuta-conformita` |
 | `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `oggi.py`, `verifica.py`) |
-| `adapters/` | Adattatori per harness (`claude`, `gemini`, `copilot`, `codex`) invocati da `tools/installa.py` |
+| `adapters/` | Adattatori per harness (`claude`, `gemini`, `copilot`, `codex`, `opencode`) invocati da `tools/installa.py` |
 | `esempi/` | Repository fittizio di prova (`esempi/repo-manuali-prova/`), drop `.docx` e scenari S1–F7 (`esempi/README.md`) |
 | `docs/` | Architettura e inventario di estrazione |
 
@@ -67,8 +67,8 @@ Le decisioni di progetto (D1–D12) sono documentate in
 5. **Adapters e file generati (D7).** Nessun contenuto specifico di una singola
    harness va nei sorgenti `contratto/` o `procedure/`. Le differenze di harness
    (`.claude/skills/`, `.gemini/settings.json`, `.github/copilot-instructions.md`,
-   `agents/openai.yaml`) vivono in `adapters/` e sono applicate da
-   `tools/installa.py`.
+   `agents/openai.yaml`, `.opencode/commands/`) vivono in `adapters/` e sono
+   applicate da `tools/installa.py`.
 6. **Non sporcare gli esempi.** Non lasciare file generati o modifiche di prova
    dentro `esempi/repo-manuali-prova/`: esegui test e prove su una copia
    temporanea.

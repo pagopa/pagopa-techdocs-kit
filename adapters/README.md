@@ -14,6 +14,7 @@ manuali non vanno modificati a mano (D7).
 | `gemini` | sì | `.gemini/settings.json` (`context.fileName` → `AGENTS.md`) | Gemini CLI legge `GEMINI.md` di default: punta ad `AGENTS.md` senza duplicarlo |
 | `copilot` | opzionale | `.github/copilot-instructions.md` | Istruzioni di repository per GitHub Copilot IDE |
 | `codex` | opzionale | `.agents/skills/<nome>/agents/openai.yaml` | Metadati UI/policy per Codex |
+| `opencode` | opzionale | `.opencode/commands/<nome>.md` (+ `.kit-installate`) | Slash command `/<nome>` per OpenCode (`subagent: true` su `valuta-conformita`) |
 
 Uso da un repository dei manuali:
 
