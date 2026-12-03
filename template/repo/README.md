@@ -1,0 +1,48 @@
+# Repository dei manuali tecnici PagoPA
+
+Questo repository ospita la documentazione tecnica dei prodotti PagoPA per il
+[Developer Portal](https://developer.pagopa.it), sviluppata con il kit
+[`pagopa-techdocs-kit`](kit/README.md) in modalità Human-in-the-Loop (HITL).
+
+## Struttura
+
+```
+.
+├── kit/                              ← submodule di pagopa-techdocs-kit
+├── AGENTS.md                         ← generato dal kit (non modificare a mano)
+├── .agents/skills/                   ← generato dal kit (non modificare a mano)
+├── techdocs.toml                     ← configurazione push su GitHub (facoltativo)
+├── _esportazione/                    ← copie HTML locali per la revisione (esclusa da git)
+└── <prodotto>/<manuale>/<versione>/  ← manuali (es. prodotto-a/manuale-integratori/v1.0.0/)
+```
+
+## Clonazione
+
+```bash
+git clone --recurse-submodules <url-repository>
+# oppure, se già clonato:
+git submodule update --init
+```
+
+## Uso quotidiano
+
+Avvia la tua harness AI dalla radice di questo repository. L'agente legge
+`AGENTS.md` e attiva le procedure del kit su richiesta in linguaggio naturale
+(oppure con l'invocazione prevista dalla harness).
+
+- **Stato dei manuali:** `python3 kit/tools/stato.py`
+- **Nuovo manuale:** chiedi la procedura `nuovo-manuale` indicando prodotto,
+  titolo del manuale, versione e chiave dell'epica JIRA.
+- **Ciclo di lavoro:** Gap analysis (`gap-analysis`) → Proposta indice
+  (`indice`) → Redazione (`redigi`) → Avvio revisione (`avvia-revisione`) →
+  Esportazione HTML (`esporta`) → Analisi `.docx` (`revisione`) →
+  Pubblicazione (`pubblicato-in-prod`) → Conformità (`valuta-conformita`).
+
+## Aggiornare il kit
+
+```bash
+cd kit
+git fetch && git checkout <versione>
+cd ..
+python3 kit/tools/installa.py
+```

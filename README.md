@@ -6,8 +6,8 @@ sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti
 
 Il kit è **indipendente dalla harness e dal modello**: lo stesso impianto
 funziona con qualunque ambiente che legga gli standard aperti `AGENTS.md` e
-[Agent Skills](https://agentskills.io) — GitHub Copilot CLI, Codex, Gemini CLI
-e altri.
+[Agent Skills](https://agentskills.io) — GitHub Copilot CLI, Codex, Gemini CLI,
+Claude Code e altri.
 
 Contiene il *come si lavora*: il contratto operativo dell'agente AI, la
 knowledge editoriale (framework TechDocs) e di processo (workflow HITL), le
@@ -41,6 +41,8 @@ repository-manuali/
 ├── kit/                    ← questo repository, come git submodule
 ├── AGENTS.md               ← generato dal kit: il contratto che l'agente legge a ogni sessione
 ├── .agents/skills/         ← generato dal kit: le procedure, una cartella ciascuna
+├── .claude/skills/         ← generato di default (adapter Claude Code)
+├── .gemini/settings.json   ← generato di default (adapter Gemini CLI: punta ad AGENTS.md)
 ├── techdocs.toml           ← configurazione del push su GitHub (facoltativo)
 ├── _esportazione/          ← copie HTML dei manuali, solo locali (fuori da git)
 └── <prodotto>/<manuale>/<versione>/   ← i manuali
@@ -49,11 +51,13 @@ repository-manuali/
 1. Il repository dei manuali include il kit come **submodule** nella cartella
    `kit/`, fissato a una versione.
 2. `kit/tools/installa.py` genera alla radice i file che le harness leggono:
-   `AGENTS.md` (contratto) e `.agents/skills/` (procedure).
+   `AGENTS.md`, `.agents/skills/` e, di default, gli adapter per Claude Code
+   (`.claude/skills/`) e Gemini CLI (`.gemini/settings.json`).
 3. L'agente legge il contratto all'avvio, consulta la knowledge in `kit/` quando
    serve e usa le procedure quando gliele chiedi.
 
-`AGENTS.md` e `.agents/skills/` sono **generati**: non si modificano a mano nel
+`AGENTS.md`, `.agents/skills/`, `.claude/skills/` e la voce `context.fileName`
+in `.gemini/settings.json` sono **generati**: non si modificano a mano nel
 repository dei manuali. Ogni modifica si fa nel kit e si propaga reinstallando.
 
 Le procedure si occupano di leggere, scegliere e chiedere; i passi meccanici
@@ -77,9 +81,13 @@ Una harness è compatibile se legge `AGENTS.md` e le Agent Skills da
 | Harness | Legge `AGENTS.md` | Legge `.agents/skills/` | Invocazione esplicita di una procedura |
 |---|---|---|---|
 | GitHub Copilot CLI | sì | sì | `/indice` |
-| Codex | sì | sì | `$indice` |
-| Gemini CLI | configurabile | sì | no: la propone il modello, l'utente conferma |
-| Claude Code | sì, se manca `CLAUDE.md` | **no** (legge solo `.claude/skills/`) | `/indice`, con un adapter non ancora disponibile |
+| GitHub Copilot IDE | tramite `--adapter copilot` (`.github/copilot-instructions.md`) | — | istruzioni di repository |
+| Codex | sì | sì | `$indice` (metadati `agents/openai.yaml` con `--adapter codex`) |
+| Gemini CLI | sì (`.gemini/settings.json` predefinito) | sì | no: la propone il modello, l'utente conferma |
+| Claude Code | sì, se manca `CLAUDE.md` | tramite adapter predefinito (`.claude/skills/`) | `/indice` |
+
+I dettagli sugli adapter (`claude` e `gemini` attivi di default; `copilot` e
+`codex` opzionali) sono in [`adapters/README.md`](adapters/README.md).
 
 In tutte le harness **basta chiedere in linguaggio naturale** («procedi con
 l'indice del manuale …»): l'invocazione esplicita è una comodità. Le procedure
@@ -95,13 +103,15 @@ mkdir repo-manuali && cd repo-manuali
 git init
 git submodule add <url-del-kit> kit
 cd kit && git checkout <versione-del-kit> && cd ..   # facoltativo: fissa una versione
-python3 kit/tools/installa.py
+python3 kit/tools/installa.py --init
 git add -A
 git commit -m "Installazione del kit"
 ```
 
 Il kit **deve** stare in `kit/`: il contratto cita i percorsi `kit/…`, e
-`installa.py` si rifiuta di procedere se trova il kit altrove.
+`installa.py` si rifiuta di procedere se trova il kit altrove. Con `--init`
+crea anche `.gitignore` e `README.md` da `template/repo/` (solo se non
+esistono già).
 
 Se il kit è un repository locale, `git submodule add` richiede
 `git -c protocol.file.allow=always submodule add <percorso> kit`.
@@ -116,20 +126,25 @@ git clone --recurse-submodules <url-repo-manuali>
 git submodule update --init
 ```
 
-Non serve reinstallare: `AGENTS.md` e `.agents/skills/` sono già nel
-repository.
+Non serve reinstallare: `AGENTS.md` e `.agents/skills/` (e gli eventuali
+adapter generati) sono già nel repository.
 
 ### Opzioni di `installa.py`
 
 ```bash
-python3 kit/tools/installa.py --dry-run   # mostra cosa farebbe, senza scrivere
-python3 kit/tools/installa.py --forza     # sovrascrive un AGENTS.md scritto a mano
+python3 kit/tools/installa.py --dry-run                 # mostra cosa farebbe, senza scrivere
+python3 kit/tools/installa.py --init                    # crea anche .gitignore e README.md se assenti
+python3 kit/tools/installa.py --adapter all             # installa tutti gli adapter (claude, gemini, copilot, codex)
+python3 kit/tools/installa.py --adapter none            # solo base (AGENTS.md + .agents/skills/)
+python3 kit/tools/installa.py --forza                   # sovrascrive file generabili non prodotti dal kit
 python3 kit/tools/installa.py --radice /percorso/repo-manuali
 ```
 
-Per ogni file stampa `creato`, `aggiornato`, `invariato` o `rimosso`; esce con
-codice 1 se una verifica blocca l'installazione. Le skill presenti in
-`.agents/skills/` che il kit non ha installato non vengono mai toccate.
+Per ogni file stampa `creato`, `aggiornato`, `invariato`, `saltato` o
+`rimosso`; esce con codice 1 se una verifica blocca l'installazione. Di default
+vengono attivati gli adapter `claude` e `gemini`. Le skill presenti in
+`.agents/skills/` e `.claude/skills/` che il kit non ha installato non vengono
+mai toccate.
 
 ## Creare un manuale
 
@@ -309,8 +324,8 @@ cd kit
 git fetch
 git checkout <nuova-versione>      # oppure: git pull, per seguire il ramo principale
 cd ..
-python3 kit/tools/installa.py      # rigenera AGENTS.md e .agents/skills/
-git add kit AGENTS.md .agents
+python3 kit/tools/installa.py      # rigenera AGENTS.md, .agents/skills/ e adapter
+git add kit AGENTS.md .agents .claude .gemini
 git commit -m "Aggiornamento del kit a <nuova-versione>"
 ```
 
@@ -322,20 +337,22 @@ versione di processo dichiarata alla loro nascita.
 
 ```
 pagopa-techdocs-kit/
-├── contratto/AGENTS.md     contratto dei repository dei manuali (copiato alla loro radice)
-├── knowledge/              manuale editoriale, framework TechDocs, revisioni su .docx
-│   └── processo/           processo HITL, ticket JIRA, griglia di conformità
-├── dati/processo/          il processo come dati: gate, ticket, artefatti (una versione per file)
-├── procedure/<nome>/       una Agent Skill per procedura (SKILL.md)
-├── template/               template di manuale, ticket, report di conformità
-├── tools/                  script deterministici, solo libreria standard
-├── esempi/                 repository di prova con un manuale fittizio e scenari di validazione
-└── docs/                   progettazione: architettura, decisioni, inventario
+├── AGENTS.md                 istruzioni per chi sviluppa SUL kit (non il contratto dei manuali)
+├── contratto/AGENTS.md       contratto dei repository dei manuali (copiato alla loro radice)
+├── knowledge/                manuale editoriale, framework TechDocs, revisioni su .docx
+│   └── processo/             processo HITL, ticket JIRA, griglia di conformità
+├── dati/processo/            il processo come dati: gate, ticket, artefatti (una versione per file)
+├── procedure/<nome>/         una Agent Skill per procedura (SKILL.md)
+├── template/                 template di manuale, repo (.gitignore, README.md), ticket, report
+├── adapters/                 generatori specifici per harness (claude, gemini, copilot, codex)
+├── tools/                    script deterministici, solo libreria standard
+├── esempi/                   repository di prova con un manuale fittizio e scenari di validazione
+└── docs/                     progettazione: architettura, decisioni, inventario
 ```
 
 | Tool | Cosa fa |
 |---|---|
-| `installa.py` | genera `AGENTS.md` e `.agents/skills/` nel repository dei manuali |
+| `installa.py` | genera `AGENTS.md`, `.agents/skills/`, gli adapter harness e (con `--init`) i file di bootstrap |
 | `crea.py` | crea un manuale o una nuova versione dal template |
 | `ticket.py` | gestisce l'elenco dei ticket JIRA di un manuale |
 | `stato.py` | stato dei manuali: ticket, artefatti, incoerenze |
@@ -343,16 +360,24 @@ pagopa-techdocs-kit/
 | `estrai_docx.py` | estrae commenti, modifiche tracciate e differenze da un `.docx` di revisione |
 | `esporta.py` | file HTML del manuale, configurazione e push su GitHub |
 | `oggi.py` | data di sistema, uguale su ogni sistema operativo |
+| `verifica.py` | verifica automatica del kit: link interni, conformità `SKILL.md`, coerenza processo/template e test end-to-end dei tools |
 
-Ogni tool che lavora sul repository dei manuali accetta `--radice` e, se
-scrive, `--dry-run`; restituisce un codice di uscita documentato nella sua
-intestazione.
+Ogni tool che opera sul repository dei manuali va eseguito dalla sua radice
+(oppure passando `--radice`) e, se scrive, accetta `--dry-run`; restituisce un
+codice di uscita documentato nella sua intestazione. Fa eccezione
+`verifica.py`, pensato per chi sviluppa il kit (`python3 tools/verifica.py`
+dalla radice del kit).
 
 ## Per chi sviluppa il kit
 
-- Le decisioni di progetto (D1–D12) e le domande aperte sono in
+- Le istruzioni operative per lavorare su questo repository sono in [`AGENTS.md`](AGENTS.md);
+  le decisioni di progetto (D1–D12) e le domande aperte sono in
   [`docs/architettura.md`](docs/architettura.md); da dove viene ogni elemento è
   in [`docs/inventario.md`](docs/inventario.md).
+- Dopo ogni modifica al kit esegui la verifica automatica:
+  ```bash
+  python3 tools/verifica.py
+  ```
 - Ogni nuova procedura va provata con il repository di prova in
   [`esempi/`](esempi/README.md) su **almeno due harness diverse**, possibilmente
   con modelli diversi; l'esito va nel «Registro delle prove».

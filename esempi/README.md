@@ -22,8 +22,10 @@ python3 kit/tools/installa.py
 git add -A && git commit -qm "Repository di prova del kit"
 ```
 
-Ci si aspetta `AGENTS.md` alla radice e una cartella per procedura in `.agents/skills/`.
-Per ripartire da capo fra una prova e l'altra: `git reset --hard && git clean -fd`.
+Ci si aspetta `AGENTS.md` alla radice, una cartella per procedura in
+`.agents/skills/` e `.claude/skills/`, e `.gemini/settings.json` (con
+`--adapter none` si generano solo i file neutri). Per ripartire da capo fra una
+prova e l'altra: `git reset --hard && git clean -fd`.
 
 Avviare la harness dalla cartella `~/prova-kit` (es. `copilot`, `codex`).
 

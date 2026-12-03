@@ -5,15 +5,25 @@ Il kit vive nel repository dei manuali come submodule in `kit/` (D7). Questo
 script genera, alla radice di quel repository, i file che le harness leggono:
 
 - `AGENTS.md`        copia di `kit/contratto/AGENTS.md`;
-- `.agents/skills/`  una cartella per ogni procedura di `kit/procedure/`.
+- `.agents/skills/`  una cartella per ogni procedura di `kit/procedure/`;
+- adapter harness    predefiniti: `claude` (`.claude/skills/`) e `gemini`
+                     (`.gemini/settings.json` con `context.fileName` → `AGENTS.md`).
+                     Opzionali: `copilot` (`.github/copilot-instructions.md`) e
+                     `codex` (`agents/openai.yaml` nelle skill).
 
-Le procedure installate sono elencate in `.agents/skills/.kit-installate`: a
-ogni esecuzione quelle non più presenti nel kit vengono rimosse, mentre le
-skill che il kit non ha installato non vengono mai toccate.
+Le procedure installate sono elencate in `.kit-installate`: a ogni esecuzione
+quelle non più presenti nel kit vengono rimosse, mentre le skill che il kit
+non ha installato non vengono mai toccate.
+
+Con `--init` crea anche i file di bootstrap (`template/repo/`: `.gitignore`,
+`README.md`) se non esistono già alla radice.
 
 Uso (dalla radice del repository dei manuali):
 
     python3 kit/tools/installa.py
+    python3 kit/tools/installa.py --init
+    python3 kit/tools/installa.py --adapter all
+    python3 kit/tools/installa.py --adapter none
     python3 kit/tools/installa.py --radice /percorso/repo-manuali --dry-run
 
 Esito: una riga per file (`creato`, `aggiornato`, `invariato`, `rimosso`),
@@ -30,8 +40,14 @@ import sys
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
+if str(KIT) not in sys.path:
+    sys.path.insert(0, str(KIT))
+
+import adapters  # noqa: E402
+
 CONTRATTO = KIT / "contratto" / "AGENTS.md"
 PROCEDURE = KIT / "procedure"
+TEMPLATE_REPO = KIT / "template" / "repo"
 
 # Riga presente in ogni AGENTS.md generato: distingue un file del kit, che si
 # può riscrivere, da uno scritto a mano, che non si tocca senza --forza.
@@ -53,7 +69,7 @@ def file_di(cartella: Path) -> list[Path]:
     return sorted(f for f in cartella.rglob("*") if f.is_file())
 
 
-def verifica(radice: Path, forza: bool) -> None:
+def verifica(radice: Path, forza: bool, adapter: list[str]) -> None:
     if not radice.is_dir():
         raise Blocco(f"la radice {radice} non esiste")
     kit_atteso = (radice / "kit").resolve()
@@ -71,6 +87,10 @@ def verifica(radice: Path, forza: bool) -> None:
     for proc in procedure_del_kit():
         if not NOME_VALIDO.fullmatch(proc.name):
             raise Blocco(f"nome di procedura non conforme ad Agent Skills: {proc.name}")
+    try:
+        adapters.verifica(adapter, radice, forza)
+    except ValueError as e:
+        raise Blocco(str(e)) from None
 
 
 def copia(sorgente: Path, destinazione: Path, dry_run: bool, esiti: list[str]) -> None:
@@ -84,8 +104,33 @@ def copia(sorgente: Path, destinazione: Path, dry_run: bool, esiti: list[str]) -
     esiti.append(f"{esito} {destinazione}")
 
 
-def installa(radice: Path, dry_run: bool, forza: bool) -> list[str]:
-    verifica(radice, forza)
+def inizializza_repo(radice: Path, dry_run: bool, esiti: list[str]) -> None:
+    if not TEMPLATE_REPO.is_dir():
+        return
+    for src in file_di(TEMPLATE_REPO):
+        rel = src.relative_to(TEMPLATE_REPO)
+        dest = radice / rel
+        if dest.exists():
+            if filecmp.cmp(src, dest, shallow=False):
+                esiti.append(f"invariato  {dest}")
+            else:
+                esiti.append(f"saltato    {dest} (già presente)")
+            continue
+        if not dry_run:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        esiti.append(f"creato     {dest}")
+
+
+def installa(
+    radice: Path,
+    dry_run: bool,
+    forza: bool,
+    adapter: list[str] | None = None,
+    init: bool = False,
+) -> list[str]:
+    scelti = list(adapters.ADAPTER_PREDEFINITI) if adapter is None else adapter
+    verifica(radice, forza, scelti)
     esiti: list[str] = []
     copia(CONTRATTO, radice / "AGENTS.md", dry_run, esiti)
 
@@ -103,6 +148,8 @@ def installa(radice: Path, dry_run: bool, forza: bool) -> list[str]:
         # File rimasti da un'installazione precedente della stessa procedura.
         if dest.is_dir():
             attesi = {dest / f.relative_to(proc) for f in file_di(proc)}
+            if "codex" in scelti:
+                attesi.add(dest / "agents" / "openai.yaml")
             for f in file_di(dest):
                 if f not in attesi:
                     if not dry_run:
@@ -123,6 +170,24 @@ def installa(radice: Path, dry_run: bool, forza: bool) -> list[str]:
             skills.mkdir(parents=True, exist_ok=True)
             manifesto.write_text(contenuto, encoding="utf-8")
         esiti.append(f"{'aggiornato' if esisteva else 'creato    '} {manifesto}")
+
+    try:
+        esiti.extend(
+            adapters.applica(
+                adapter=scelti,
+                radice=radice,
+                procedure=attuali,
+                contratto=CONTRATTO,
+                marcatore=MARCATORE,
+                dry_run=dry_run,
+                copia_fn=copia,
+            )
+        )
+    except ValueError as e:
+        raise Blocco(str(e)) from None
+
+    if init:
+        inizializza_repo(radice, dry_run, esiti)
     return esiti
 
 
@@ -133,13 +198,25 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true",
                         help="mostra cosa farebbe, senza scrivere nulla")
     parser.add_argument("--forza", action="store_true",
-                        help="sovrascrive un AGENTS.md non generato dal kit")
+                        help="sovrascrive file generabili non prodotti dal kit")
+    parser.add_argument(
+        "--adapter",
+        action="append",
+        help="adapter da installare separati da virgola: claude, gemini, copilot, codex, all, none "
+             "(predefinito: claude,gemini)",
+    )
+    parser.add_argument(
+        "--init",
+        action="store_true",
+        help="crea i file di bootstrap (.gitignore, README.md) da template/repo/ se assenti",
+    )
     args = parser.parse_args()
 
     radice = args.radice.resolve()
     try:
-        esiti = installa(radice, args.dry_run, args.forza)
-    except Blocco as e:
+        scelti = adapters.risolvi_adapter(args.adapter)
+        esiti = installa(radice, args.dry_run, args.forza, adapter=scelti, init=args.init)
+    except (Blocco, ValueError) as e:
         print(f"bloccato: {e}", file=sys.stderr)
         return 1
     prefisso = "[dry-run] " if args.dry_run else ""
