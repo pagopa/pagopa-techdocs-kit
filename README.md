@@ -107,12 +107,12 @@ repository-manuali/
    serve e usa le procedure quando gliele chiedi.
 
 ```mermaid
-flowchart LR
-    KIT[("📦 kit/<br/>submodule")] -->|installa.py| GEN["📄 AGENTS.md<br/>📁 .agents/skills/<br/>🔌 adapter"]
-    GEN --> H{{"🤖 Harness<br/>Copilot · Codex · Gemini<br/>Claude Code · OpenCode"}}
+flowchart TB
+    KIT[("📦 kit/ · submodule")] -->|installa.py| GEN["📄 AGENTS.md · 📁 .agents/skills/<br/>🔌 adapter"]
+    U(["👤 HTV · SME · TDPM · Product PM"]) <-->|richieste e approvazioni| H
+    GEN --> H{{"🤖 Harness · Copilot · Codex · Gemini<br/>Claude Code · OpenCode"}}
     H -->|procedure| M["📚 &lt;prodotto&gt;/&lt;manuale&gt;/&lt;versione&gt;"]
     H -->|tools deterministici| M
-    U(["👤 HTV, SME,<br/>TDPM, Product PM"]) <-->|richieste e approvazioni| H
 
     classDef kit fill:#0066CC,stroke:#004C99,color:#fff
     classDef gen fill:#E6F0FA,stroke:#0066CC,color:#17324D
@@ -284,17 +284,23 @@ manuale in corso.
 > lavora con l'agente.
 
 ```mermaid
-flowchart LR
-    F0["<b>F0</b><br/>Kick-off<br/>e materiali"] --> F1["<b>F1</b><br/>Gap analysis"]
-    F1 -->|"🔒 #06 risposte SME"| F2["<b>F2</b><br/>Indice"]
-    F2 -->|"💬 #08 parere"| F3["<b>F3</b><br/>Redazione<br/>e revisioni"]
-    F3 -.->|"se dichiarati in F0"| F37["<b>F3.7</b><br/>Stakeholder<br/>esterni"]
-    F37 -->|"🔒 #20.N"| F4
-    F3 --> F4["<b>F4</b><br/>🔒 #21 visto si stampi<br/>e pubblicazione"]
-    F4 -->|"pubblicato"| F45["<b>F4.5</b><br/>Conformità"]
-    F45 -->|"✅ / 🟡"| F5["<b>F5</b><br/>Manutenzione"]
-    F45 -.->|"🔴 remediation"| F3
-    F5 -.->|"nuova versione"| F0
+flowchart TB
+    subgraph S1["1 · Preparazione e redazione"]
+        direction LR
+        F0["<b>F0</b><br/>Kick-off<br/>e materiali"] --> F1["<b>F1</b><br/>Gap analysis"]
+        F1 -->|"🔒 #06 risposte SME"| F2["<b>F2</b><br/>Indice"]
+        F2 -->|"💬 #08 parere"| F3["<b>F3</b><br/>Redazione<br/>e revisioni"]
+    end
+
+    subgraph S2["2 · Validazione, pubblicazione e manutenzione"]
+        direction RL
+        F37["<b>F3.7</b><br/>Stakeholder esterni<br/>(se dichiarati in F0)"] -.->|"🔒 #20.N"| F4["<b>F4</b><br/>🔒 #21 visto si stampi<br/>e pubblicazione"]
+        F4 -->|"pubblicato"| F45["<b>F4.5</b><br/>Conformità"]
+        F45 -->|"✅ / 🟡"| F5["<b>F5</b><br/>Manutenzione"]
+    end
+
+    S1 -->|"da F3 → F4 (via F3.7 se prevista)"| S2
+    S2 -.->|"🔴 remediation (F4.5 → F3) · nuova versione (F5 → F0)"| S1
 
     classDef ai fill:#E6F0FA,stroke:#0066CC,color:#17324D
     classDef gate fill:#0066CC,stroke:#004C99,color:#fff
@@ -302,6 +308,8 @@ flowchart LR
     class F0,F1,F2,F3,F5 ai
     class F4,F45 gate
     class F37 opt
+    style S1 fill:none,stroke:#8CA8C4,stroke-dasharray:4 3
+    style S2 fill:none,stroke:#8CA8C4,stroke-dasharray:4 3
 ```
 
 🔒 gate vincolante · 💬 parere non vincolante · tratteggio: percorso opzionale o di rientro
@@ -358,17 +366,27 @@ di sistema e descrizione di che cosa è cambiato e perché.
 I revisori non lavorano sul Markdown ma su un documento condiviso:
 
 ```mermaid
-flowchart LR
-    A["📝 Markdown<br/>del manuale"] -->|esporta| B["🌐 HTML<br/>locale"]
-    B -->|copia e incolla| C["📄 Google Doc<br/>condiviso"]
-    C -->|"commenti e suggerimenti<br/>SME · TDPM · Product PM"| D["⬇️ .docx in<br/>_sorgenti/revisioni/"]
-    D -->|revisione| E["🔍 Gap analysis<br/>di revisione"]
-    E -->|redigi| A
+flowchart TB
+    subgraph R1["Esportazione e condivisione"]
+        direction LR
+        A["📝 Markdown<br/>del manuale"] -->|esporta| B["🌐 HTML<br/>locale"]
+        B -->|copia e incolla| C["📄 Google Doc<br/>condiviso"]
+    end
+
+    subgraph R2["Analisi e integrazione"]
+        direction RL
+        D["⬇️ .docx in<br/>_sorgenti/revisioni/"] -->|revisione| E["🔍 Gap analysis<br/>di revisione"]
+    end
+
+    R1 -->|"commenti e suggerimenti (C → D)<br/>SME · TDPM · Product PM"| R2
+    R2 -->|"redigi (E → A)"| R1
 
     classDef step fill:#E6F0FA,stroke:#0066CC,color:#17324D
     classDef human fill:#00C5CA,stroke:#00A3A8,color:#0B1F33
     class A,B,D,E step
     class C human
+    style R1 fill:none,stroke:#8CA8C4,stroke-dasharray:4 3
+    style R2 fill:none,stroke:#8CA8C4,stroke-dasharray:4 3
 ```
 
 1. **Esporta** il manuale:
