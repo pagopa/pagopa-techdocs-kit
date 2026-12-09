@@ -221,10 +221,11 @@ mai toccate.
 
 Un manuale è identificato da **prodotto / manuale / versione**, che diventano
 tre livelli di cartella: `<prodotto>/<manuale>/<versione>/`. Si crea con la
-procedura `nuovo-manuale`, dando quattro dati, tutti obbligatori:
+procedura `nuovo-manuale`, dando cinque dati, tutti obbligatori:
 
 > Crea un nuovo manuale: prodotto «Prodotto A», manuale «Manuale per gli
-> Integratori», versione v1, epica ABC-812
+> Integratori», versione v1, epica ABC-812, ruoli utente: Ente creditore,
+> Partner Tecnologico
 
 | Dato | Esempio | Diventa |
 |---|---|---|
@@ -232,9 +233,10 @@ procedura `nuovo-manuale`, dando quattro dati, tutti obbligatori:
 | Manuale | `Manuale per gli Integratori` | cartella `manuale-integratori/` |
 | Versione | `v1` | cartella `v1.0.0/` (semver completo) |
 | Epica | `ABC-812` | epica JIRA, già esistente, a cui si agganciano i ticket |
+| Ruoli utente | `Ente creditore`, `Partner Tecnologico` | campo `ruoli_utente` in `stato-manuale.md`: orienta gap analysis, indice e redazione |
 
-La versione è **dichiarata, mai dedotta**: l'agente non la sceglie al posto
-tuo. Il risultato:
+Versione e ruoli utente sono **dichiarati, mai dedotti**: l'agente non li
+sceglie al posto tuo. Il risultato:
 
 ```
 prodotto-a/manuale-integratori/v1.0.0/
@@ -244,7 +246,7 @@ prodotto-a/manuale-integratori/v1.0.0/
 ├── _sorgenti/                                     ← materiale grezzo (sola lettura)
 │   └── revisioni/                                 ← .docx delle revisioni
 └── _lavorazione/                                  ← artefatti di processo
-    ├── stato-manuale.md                           ← identità e ciclo di vita
+    ├── stato-manuale.md                           ← identità, ruoli utente e ciclo di vita
     ├── ticket-jira.md                             ← ticket del ciclo HITL
     ├── gap-analysis/   indice/   redazione/   decisioni-sme/
 ```
@@ -253,7 +255,10 @@ Poi:
 
 1. **Deposita il materiale grezzo** in `_sorgenti/`: specifiche, documentazione
    esistente e, se disponibile, il **Questionario di Contesto** (prodotto,
-   pubblico, obiettivi, primo successo dell'utente, punti critici).
+   pubblico e ruoli utente, obiettivi, primo successo dell'utente, punti
+   critici). Se il questionario conferma o modifica i ruoli dichiarati alla
+   creazione, l'aggiornamento si registra in `stato-manuale.md` (solo in stato
+   `redazione`, con `registra.py ruoli`, prima di avviare la Fase 1).
 2. **Crea i ticket JIRA** del ciclo con la procedura `aggiorna-ticket`: li crea
    uno alla volta sotto l'epica e scrive le chiavi in `ticket-jira.md`.
 3. **Comincia dalla Fase 1**, indicando sempre il manuale per esteso:
@@ -262,7 +267,8 @@ Poi:
 
 Una **nuova versione** di un manuale esistente si apre con la procedura
 `nuova-versione`: è una cartella sorella (`v1.1.0` accanto a `v1.0.0`), che
-eredita capitoli e sorgenti e riparte con stato, registro e ticket puliti.
+eredita capitoli, sorgenti e ruoli utente (salvo ridichiararli esplicitamente)
+e riparte con stato, registro e ticket puliti.
 
 ## Il processo
 
@@ -329,7 +335,7 @@ flowchart TB
 
 | Fase | Cosa succede | Procedura | Dove finisce |
 |---|---|---|---|
-| **F0** | Kick-off, fornitura/certificazione materiali (`SME`, `Product PM`), Questionario di Contesto, dichiarazione di eventuali `approvazioni_esterne`, creazione manuale e ticket JIRA | `nuovo-manuale`, `nuova-versione`, `aggiorna-ticket` | cartella del manuale, `_sorgenti/`, JIRA |
+| **F0** | Kick-off, fornitura/certificazione materiali (`SME`, `Product PM`), Questionario di Contesto, dichiarazione dei **ruoli utente** (`ruoli_utente`) e di eventuali `approvazioni_esterne`, creazione manuale e ticket JIRA | `nuovo-manuale`, `nuova-versione`, `aggiorna-ticket` | cartella del manuale, `_sorgenti/`, `stato-manuale.md`, JIRA |
 | **F1** | Gap analysis sul materiale sorgente con domande numerate per lo SME; risposte SME a chiusura del gate (#06) | `gap-analysis` *(AI)* · risposte SME *(umano)* | `_lavorazione/gap-analysis/` |
 | **F2** | Proposta di indice strutturato con abstract; raccolta e registrazione del **parere non vincolante** (Accountable `HTV`, consultati `Product PM`, `SME`, `TDPM`; gate #08) | `indice` | `_lavorazione/indice/` |
 | **F3** | Redazione per capitoli (framework TechDocs), autocontrollo (nessun `[Da verificare]` irrisolto), avvio revisione tracciata, esportazione HTML locale per revisioni **tecnica (`SME`)**, **editoriale (`HTV`)** e **standard/piattaforma (`TDPM`)**, analisi dei `.docx` e integrazione modifiche | `redigi`, `avvia-revisione`, `esporta`, `revisione` | `01..05/`, `stato-manuale.md`, `_esportazione/`, `_lavorazione/gap-analysis/` |
@@ -485,10 +491,10 @@ pagopa-techdocs-kit/
 | Tool | Cosa fa |
 |---|---|
 | `installa.py` | genera `AGENTS.md`, `.agents/skills/`, gli adapter harness e (con `--init`) i file di bootstrap |
-| `crea.py` | crea un manuale o una nuova versione dal template |
+| `crea.py` | crea un manuale o una nuova versione dal template, dichiarandone o ereditandone i ruoli utente |
 | `ticket.py` | gestisce l'elenco dei ticket JIRA di un manuale |
-| `stato.py` | stato dei manuali: ticket, artefatti, incoerenze |
-| `registra.py` | scrive ciclo di vita, registro iterazioni e stato in `stato-manuale.md` |
+| `stato.py` | stato dei manuali: ruoli utente, ticket, artefatti, incoerenze |
+| `registra.py` | scrive ciclo di vita, registro iterazioni, stato e ruoli utente in `stato-manuale.md` |
 | `estrai_docx.py` | estrae commenti, modifiche tracciate e differenze da un `.docx` di revisione |
 | `esporta.py` | file HTML del manuale, configurazione e push su GitHub |
 | `oggi.py` | data di sistema, uguale su ogni sistema operativo |
