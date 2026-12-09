@@ -69,7 +69,8 @@ configurati sono allineati a `kit/`.
 - Se segnala un **aggiornamento disponibile** o **file non allineati** (esito `2`
   o avviso dal hook `SessionStart`): **informane l'utente** mostrando la
   proposta restituita dal tool (`git -C kit ...` e/o
-  `python3 kit/tools/installa.py --aggiorna`).
+  `python3 kit/tools/installa.py --aggiorna`). Per avviare verifica e
+  aggiornamento guidato su richiesta, usa la procedura `aggiorna-kit`.
 - **Non modificare mai** `kit/`, `AGENTS.md` o gli adapter senza conferma
   esplicita dell'utente.
 - Se segnala solo che il remoto non è raggiungibile (offline o timeout), prosegui

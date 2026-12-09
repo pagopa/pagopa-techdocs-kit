@@ -31,7 +31,7 @@ Le decisioni di progetto (D1–D13) sono documentate in
 | `knowledge/` | Regole editoriali (`01`), framework TechDocs (`02`), metadati schema.org delle pagine (`03`), revisioni `.docx`, processo HITL (`knowledge/processo/`) |
 | `dati/processo/<v>.toml` | Fonte di verità unica per stati, gate, ticket ripetibili/condizionali e artefatti attesi (D8) |
 | `dati/metadati.toml` | Profilo dei metadati delle pagine: URL del vocabolario schema.org, sezioni → tipi consigliati, livelli, valori fissi (D13) |
-| `procedure/<nome>/SKILL.md` | Dodici Agent Skills conformi allo standard aperto |
+| `procedure/<nome>/SKILL.md` | Tredici Agent Skills conformi allo standard aperto |
 | `template/manuale/` | Scheletro di un nuovo manuale (`00-indice.md`, `01..05/`, `_sorgenti/`, `_lavorazione/`) |
 | `template/repo/` | File modello opzionali per il bootstrap di nuovi repo manuali (`--init` in `installa.py`) |
 | `template/ticket-jira.md` | Elenco ticket del ciclo HITL istanziato da `tools/crea.py` |

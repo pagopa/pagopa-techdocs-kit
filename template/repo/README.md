@@ -40,6 +40,10 @@ Avvia la tua harness AI dalla radice di questo repository. L'agente legge
 
 ## Aggiornare il kit
 
+Puoi chiedere all'agente la procedura `aggiorna-kit` (o usare `/aggiorna-kit`
+nelle harness che supportano gli slash command) oppure eseguire i comandi
+direttamente:
+
 ```bash
 python3 kit/tools/verifica_kit.py
 cd kit

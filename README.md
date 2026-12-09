@@ -13,7 +13,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Zero dipendenze" src="https://img.shields.io/badge/dipendenze-solo%20stdlib-00C5CA">
   <img alt="AGENTS.md" src="https://img.shields.io/badge/standard-AGENTS.md-0066CC">
-  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-12%20procedure-0066CC">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-13%20procedure-0066CC">
   <img alt="Processo HITL 1.0" src="https://img.shields.io/badge/processo%20HITL-1.0-17324D">
   <a href="LICENSE"><img alt="Licenza CC BY-NC 4.0" src="https://img.shields.io/badge/licenza-CC%20BY--NC%204.0-EF9421?logo=creativecommons&logoColor=white"></a>
   <a href="https://developer.pagopa.it"><img alt="Developer Portal" src="https://img.shields.io/badge/pubblica%20su-Developer%20Portal-0066CC"></a>
@@ -39,7 +39,7 @@ sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti
   <tr>
     <td width="33%" valign="top">
       <h3>🧠 Brain</h3>
-      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), dodici procedure come Agent Skills.
+      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), tredici procedure come Agent Skills.
     </td>
     <td width="33%" valign="top">
       <h3>🛠️ Tools</h3>
@@ -65,7 +65,7 @@ manuali vivono in repository separati che includono il kit come submodule.
 
 > [!NOTE]
 > **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.0, le
-> dodici procedure e i tools sono nel kit. La procedura `indice` è validata su
+> tredici procedure e i tools sono nel kit. La procedura `indice` è validata su
 > più harness; gli scenari dei blocchi 1–5 e dei metadati sono da provare (vedi
 > [`esempi/README.md`](esempi/README.md)).
 
@@ -516,7 +516,9 @@ python3 kit/tools/verifica_kit.py
 
 Gli adapter predefiniti (`claude` e `gemini`) configurano anche un hook
 `SessionStart` che esegue questo controllo automaticamente all'avvio; sulle altre
-harness lo esegue l'agente secondo `AGENTS.md`. Quando c'è un aggiornamento:
+harness lo esegue l'agente secondo `AGENTS.md`, oppure puoi avviare la verifica
+e l'aggiornamento guidato con la procedura `aggiorna-kit` (es. `/aggiorna-kit`
+dove gli slash command sono supportati). Quando c'è un aggiornamento:
 
 ```bash
 cd kit

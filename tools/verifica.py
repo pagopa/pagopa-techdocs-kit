@@ -299,7 +299,11 @@ def verifica_tools() -> list[str]:
         chk(r.returncode == 0, f"installa.py default rc={r.returncode}: {r.stderr}")
         chk((repo / "AGENTS.md").is_file(), "installa.py: AGENTS.md non creato")
         chk((repo / ".agents" / "skills" / "indice" / "SKILL.md").is_file(), "installa.py: .agents/skills mancante")
+        chk((repo / ".agents" / "skills" / "aggiorna-kit" / "SKILL.md").is_file(),
+            "installa.py: .agents/skills/aggiorna-kit mancante")
         chk((repo / ".claude" / "skills" / "indice" / "SKILL.md").is_file(), "installa.py: .claude/skills mancante")
+        chk((repo / ".claude" / "skills" / "aggiorna-kit" / "SKILL.md").is_file(),
+            "installa.py: .claude/skills/aggiorna-kit mancante")
         adapter_file = repo / ".agents" / "skills" / ".kit-adapter"
         chk(
             adapter_file.is_file()
@@ -348,6 +352,8 @@ def verifica_tools() -> list[str]:
         chk((repo / ".github" / "copilot-instructions.md").is_file(), "adapter copilot non generato")
         chk((repo / ".agents" / "skills" / "indice" / "agents" / "openai.yaml").is_file(),
             "adapter codex non generato")
+        chk((repo / ".agents" / "skills" / "aggiorna-kit" / "agents" / "openai.yaml").is_file(),
+            "adapter codex per aggiorna-kit non generato")
         r = esegui_tool("installa.py", ["--radice", str(repo), "--aggiorna"], repo)
         chk(
             r.returncode == 0
@@ -358,8 +364,11 @@ def verifica_tools() -> list[str]:
             f"installa.py --aggiorna non ha preservato gli adapter:\n{r.stdout}",
         )
         oc_indice = repo / ".opencode" / "commands" / "indice.md"
+        oc_aggiorna = repo / ".opencode" / "commands" / "aggiorna-kit.md"
         oc_conf = repo / ".opencode" / "commands" / "valuta-conformita.md"
         chk(oc_indice.is_file(), "adapter opencode non generato")
+        chk(oc_aggiorna.is_file() and "subagent: true" not in oc_aggiorna.read_text(encoding="utf-8"),
+            "adapter opencode per aggiorna-kit mancante o con subagent: true")
         chk(oc_conf.is_file() and "subagent: true" in oc_conf.read_text(encoding="utf-8"),
             "adapter opencode: valuta-conformita senza subagent: true")
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
