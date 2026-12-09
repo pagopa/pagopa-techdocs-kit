@@ -10,10 +10,10 @@ Esegue quattro serie di controlli con la sola libreria standard:
    sintassi di invocazione proprietaria).
 3. **Coerenza processo ↔ template** tra `dati/processo/1.0.toml`,
    `template/ticket-jira.md` e `template/manuale/_lavorazione/stato-manuale.md`.
-4. **Test end-to-end dei tools** (`oggi.py`, `installa.py`, `stato.py`,
-   `crea.py`, `ticket.py`, `registra.py`, `estrai_docx.py`, `esporta.py`) su
-   una copia temporanea di `esempi/repo-manuali-prova/`, senza modificare il
-   repository di prova.
+4. **Test end-to-end dei tools** (`oggi.py`, `installa.py`, `verifica_kit.py`,
+   `stato.py`, `crea.py`, `ticket.py`, `registra.py`, `estrai_docx.py`,
+   `esporta.py`) su una copia temporanea di `esempi/repo-manuali-prova/`, senza
+   modificare il repository di prova.
 
 Uso (dalla radice del kit):
 
@@ -300,12 +300,32 @@ def verifica_tools() -> list[str]:
         chk((repo / "AGENTS.md").is_file(), "installa.py: AGENTS.md non creato")
         chk((repo / ".agents" / "skills" / "indice" / "SKILL.md").is_file(), "installa.py: .agents/skills mancante")
         chk((repo / ".claude" / "skills" / "indice" / "SKILL.md").is_file(), "installa.py: .claude/skills mancante")
+        adapter_file = repo / ".agents" / "skills" / ".kit-adapter"
+        chk(
+            adapter_file.is_file()
+            and adapter_file.read_text(encoding="utf-8").splitlines() == ["claude", "gemini"],
+            "installa.py: .kit-adapter mancante o inatteso dopo default",
+        )
+        claude_cfg = repo / ".claude" / "settings.json"
+        chk(claude_cfg.is_file(), "installa.py: .claude/settings.json mancante")
+        if claude_cfg.is_file():
+            dati_c = json.loads(claude_cfg.read_text(encoding="utf-8"))
+            ss_c = dati_c.get("hooks", {}).get("SessionStart", [])
+            chk(
+                any("verifica_kit.py" in h.get("command", "") for g in ss_c for h in g.get("hooks", [])),
+                f".claude/settings.json senza hook SessionStart: {dati_c}",
+            )
         gem_cfg = repo / ".gemini" / "settings.json"
         chk(gem_cfg.is_file(), "installa.py: .gemini/settings.json mancante")
         if gem_cfg.is_file():
             dati_g = json.loads(gem_cfg.read_text(encoding="utf-8"))
+            ss_g = dati_g.get("hooks", {}).get("SessionStart", [])
             chk(dati_g.get("context", {}).get("fileName") == ["AGENTS.md"],
                 f".gemini/settings.json inatteso: {dati_g}")
+            chk(
+                any("verifica_kit.py" in h.get("command", "") for g in ss_g for h in g.get("hooks", [])),
+                f".gemini/settings.json senza hook SessionStart: {dati_g}",
+            )
 
         # Idempotenza
         r = esegui_tool("installa.py", ["--radice", str(repo)], repo)
@@ -322,17 +342,28 @@ def verifica_tools() -> list[str]:
         chk(r.returncode == 0 and (repo / "README.md").read_text(encoding="utf-8") == "# Custom README\n",
             "installa.py --init ha sovrascritto README.md personalizzato")
 
-        # --adapter all (copilot + codex + opencode)
+        # --adapter all (copilot + codex + opencode) e --aggiorna
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "all"], repo)
         chk(r.returncode == 0, f"installa.py --adapter all rc={r.returncode}: {r.stderr}")
         chk((repo / ".github" / "copilot-instructions.md").is_file(), "adapter copilot non generato")
         chk((repo / ".agents" / "skills" / "indice" / "agents" / "openai.yaml").is_file(),
             "adapter codex non generato")
+        r = esegui_tool("installa.py", ["--radice", str(repo), "--aggiorna"], repo)
+        chk(
+            r.returncode == 0
+            and "creato" not in r.stdout
+            and "aggiornato" not in r.stdout
+            and (repo / ".agents" / "skills" / ".kit-adapter").read_text(encoding="utf-8").splitlines()
+            == ["claude", "gemini", "copilot", "codex", "opencode"],
+            f"installa.py --aggiorna non ha preservato gli adapter:\n{r.stdout}",
+        )
         oc_indice = repo / ".opencode" / "commands" / "indice.md"
         oc_conf = repo / ".opencode" / "commands" / "valuta-conformita.md"
         chk(oc_indice.is_file(), "adapter opencode non generato")
         chk(oc_conf.is_file() and "subagent: true" in oc_conf.read_text(encoding="utf-8"),
             "adapter opencode: valuta-conformita senza subagent: true")
+        r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
+        chk(r.returncode == 0, f"installa.py --adapter opencode rc={r.returncode}: {r.stderr}")
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
         chk(r.returncode == 0 and "creato" not in r.stdout and "aggiornato" not in r.stdout,
             f"adapter opencode non idempotente:\n{r.stdout}")
@@ -349,13 +380,27 @@ def verifica_tools() -> list[str]:
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "none", "--forza"], repo)
         chk(r.returncode == 0, f"installa.py --forza rc={r.returncode}: {r.stderr}")
 
-        gem_cfg.write_text(json.dumps({"theme": "dark", "context": {"fileName": "GEMINI.md"}}), encoding="utf-8")
+        gem_cfg.write_text(
+            json.dumps({
+                "theme": "dark",
+                "context": {"fileName": "GEMINI.md"},
+                "hooks": {"SessionStart": [{"matcher": "startup", "hooks": [{"type": "command", "command": "echo custom"}]}]},
+            }),
+            encoding="utf-8",
+        )
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "gemini"], repo)
         chk(r.returncode == 0, f"installa.py --adapter gemini su settings esistente rc={r.returncode}: {r.stderr}")
         if gem_cfg.is_file():
             dati_g = json.loads(gem_cfg.read_text(encoding="utf-8"))
-            chk(dati_g.get("theme") == "dark" and dati_g.get("context", {}).get("fileName") == ["GEMINI.md", "AGENTS.md"],
-                f".gemini/settings.json non ha preservato i campi esistenti: {dati_g}")
+            ss_g = dati_g.get("hooks", {}).get("SessionStart", [])
+            comandi_g = [h.get("command", "") for g in ss_g for h in g.get("hooks", [])]
+            chk(
+                dati_g.get("theme") == "dark"
+                and dati_g.get("context", {}).get("fileName") == ["GEMINI.md", "AGENTS.md"]
+                and "echo custom" in comandi_g
+                and any("verifica_kit.py" in c for c in comandi_g),
+                f".gemini/settings.json non ha preservato i campi/hook esistenti: {dati_g}",
+            )
 
         # 4.2 stato.py
         r = esegui_tool("stato.py", ["--radice", str(repo), "--formato", "json"], repo)
@@ -569,6 +614,89 @@ def verifica_tools() -> list[str]:
 
         r = esegui_tool("esporta.py", ["push", "--radice", str(repo)], repo)
         chk(r.returncode == 0, f"esporta.py push rc={r.returncode}: {r.stderr}")
+
+        # 4.8 verifica_kit.py (allineamento locale + fetch remoto con tag semver)
+        kit_src = tmp / "kit-src"
+        shutil.copytree(KIT, kit_src, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        subprocess.run(["git", "-C", str(kit_src), "init", "-q", "-b", "main"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "config", "user.email", "test@example.org"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "config", "user.name", "Test Kit"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "-c", "commit.gpgsign=false", "commit", "-qm", "v1.0.0"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "tag", "v1.0.0"], check=True)
+
+        kit_bare = tmp / "kit-remoto.git"
+        subprocess.run(["git", "clone", "-q", "--bare", str(kit_src), str(kit_bare)], check=True)
+
+        repo2 = tmp / "repo2"
+        repo2.mkdir()
+        subprocess.run(["git", "-C", str(repo2), "init", "-q", "-b", "main"], check=True)
+        subprocess.run(["git", "-C", str(repo2), "config", "user.email", "test@example.org"], check=True)
+        subprocess.run(["git", "-C", str(repo2), "config", "user.name", "Test Kit"], check=True)
+        subprocess.run(
+            ["git", "-C", str(repo2), "-c", "protocol.file.allow=always", "submodule", "add", "-q", str(kit_bare), "kit"],
+            check=True,
+        )
+        subprocess.run(["git", "-C", str(repo2 / "kit"), "checkout", "-q", "v1.0.0"], check=True)
+
+        def run_repo2(script: str, args: list[str]) -> subprocess.CompletedProcess:
+            return subprocess.run(
+                [sys.executable, str(repo2 / "kit" / "tools" / script), *args],
+                cwd=repo2,
+                capture_output=True,
+                text=True,
+            )
+
+        r = run_repo2("installa.py", ["--radice", str(repo2)])
+        chk(r.returncode == 0, f"verifica_kit setup installa rc={r.returncode}: {r.stderr}")
+
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2)])
+        chk(r.returncode == 0, f"verifica_kit allineato rc={r.returncode}: {r.stdout} {r.stderr}")
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2), "--formato", "hook"])
+        chk(r.returncode == 0 and json.loads(r.stdout) == {},
+            f"verifica_kit hook allineato inatteso: {r.stdout}")
+
+        # Simula disallineamento locale (file generato modificato / obsoleto)
+        agents_r2 = repo2 / "AGENTS.md"
+        agents_r2.write_text(agents_r2.read_text(encoding="utf-8") + "\n<!-- drift -->\n", encoding="utf-8")
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2), "--no-fetch"])
+        chk(r.returncode == 2, f"verifica_kit con drift doveva uscire 2 (rc={r.returncode})")
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2), "--no-fetch", "--formato", "hook"])
+        dati_h = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
+        chk(
+            r.returncode == 0
+            and "installa.py --aggiorna" in dati_h.get("systemMessage", "")
+            and dati_h.get("hookSpecificOutput", {}).get("hookEventName") == "SessionStart",
+            f"verifica_kit hook con drift inatteso: rc={r.returncode}, out={r.stdout!r}",
+        )
+        r = run_repo2("installa.py", ["--radice", str(repo2), "--aggiorna"])
+        chk(r.returncode == 0, f"installa.py --aggiorna ripristino rc={r.returncode}: {r.stderr}")
+
+        # Pubblica nuovo tag v1.1.0 sul remoto del kit e verifica fetch automatico
+        (kit_src / "README.md").write_text("# Kit v1.1.0\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(kit_src), "add", "README.md"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "-c", "commit.gpgsign=false", "commit", "-qm", "v1.1.0"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "tag", "v1.1.0"], check=True)
+        subprocess.run(["git", "-C", str(kit_src), "push", "-q", str(kit_bare), "main", "--tags"], check=True)
+
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2), "--no-fetch"])
+        chk(r.returncode == 0, f"verifica_kit --no-fetch doveva uscire 0 (rc={r.returncode})")
+
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2), "--formato", "json"])
+        chk(r.returncode == 2, f"verifica_kit con v1.1.0 remota doveva uscire 2 (rc={r.returncode})")
+        if r.returncode == 2:
+            dati_vk = json.loads(r.stdout)
+            chk(
+                dati_vk.get("aggiornamento_disponibile") is True
+                and dati_vk.get("target_aggiornamento") == "v1.1.0"
+                and "git -C kit checkout v1.1.0" in (dati_vk.get("comando_proposto") or ""),
+                f"verifica_kit json v1.1.0 inatteso: {dati_vk}",
+            )
+        r = run_repo2("verifica_kit.py", ["--radice", str(repo2), "--formato", "hook"])
+        chk(
+            r.returncode == 0 and "v1.1.0" in json.loads(r.stdout).get("systemMessage", ""),
+            f"verifica_kit hook v1.1.0 inatteso: {r.stdout}",
+        )
 
     return errori
 

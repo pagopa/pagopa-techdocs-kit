@@ -35,7 +35,7 @@ Le decisioni di progetto (D1–D12) sono documentate in
 | `template/repo/` | File modello opzionali per il bootstrap di nuovi repo manuali (`--init` in `installa.py`) |
 | `template/ticket-jira.md` | Elenco ticket del ciclo HITL istanziato da `tools/crea.py` |
 | `template/report-conformita.md` | Scheletro del report prodotto da `valuta-conformita` |
-| `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `oggi.py`, `verifica.py`) |
+| `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `verifica_kit.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `oggi.py`, `verifica.py`) |
 | `adapters/` | Adattatori per harness (`claude`, `gemini`, `copilot`, `codex`, `opencode`) invocati da `tools/installa.py` |
 | `esempi/` | Repository fittizio di prova (`esempi/repo-manuali-prova/`), drop `.docx` e scenari S1–F7 (`esempi/README.md`) |
 | `docs/` | Architettura e inventario di estrazione |

@@ -205,6 +205,7 @@ adapter generati) sono già nel repository.
 ```bash
 python3 kit/tools/installa.py --dry-run                 # mostra cosa farebbe, senza scrivere
 python3 kit/tools/installa.py --init                    # crea anche .gitignore e README.md se assenti
+python3 kit/tools/installa.py --aggiorna                # riapplica l'installazione con gli adapter già configurati
 python3 kit/tools/installa.py --adapter all             # installa tutti gli adapter (claude, gemini, copilot, codex, opencode)
 python3 kit/tools/installa.py --adapter none            # solo base (AGENTS.md + .agents/skills/)
 python3 kit/tools/installa.py --forza                   # sovrascrive file generabili non prodotti dal kit
@@ -457,12 +458,23 @@ segnala, non le risolve da solo.
 
 ## Aggiornare il kit
 
+Per verificare se `kit/` ha aggiornamenti remoti o se i file generati sono
+disallineati:
+
+```bash
+python3 kit/tools/verifica_kit.py
+```
+
+Gli adapter predefiniti (`claude` e `gemini`) configurano anche un hook
+`SessionStart` che esegue questo controllo automaticamente all'avvio; sulle altre
+harness lo esegue l'agente secondo `AGENTS.md`. Quando c'è un aggiornamento:
+
 ```bash
 cd kit
 git fetch
 git checkout <nuova-versione>      # oppure: git pull, per seguire il ramo principale
 cd ..
-python3 kit/tools/installa.py      # rigenera AGENTS.md, .agents/skills/ e adapter
+python3 kit/tools/installa.py --aggiorna   # rigenera AGENTS.md, .agents/skills/ e gli adapter configurati
 git add kit AGENTS.md .agents .claude .gemini
 git commit -m "Aggiornamento del kit a <nuova-versione>"
 ```
@@ -491,6 +503,7 @@ pagopa-techdocs-kit/
 | Tool | Cosa fa |
 |---|---|
 | `installa.py` | genera `AGENTS.md`, `.agents/skills/`, gli adapter harness e (con `--init`) i file di bootstrap |
+| `verifica_kit.py` | verifica se il submodule `kit/` ha aggiornamenti remoti e se i file generati sono allineati |
 | `crea.py` | crea un manuale o una nuova versione dal template, dichiarandone o ereditandone i ruoli utente |
 | `ticket.py` | gestisce l'elenco dei ticket JIRA di un manuale |
 | `stato.py` | stato dei manuali: ruoli utente, ticket, artefatti, incoerenze |

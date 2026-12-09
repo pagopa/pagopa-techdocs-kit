@@ -12,9 +12,9 @@ script genera, alla radice di quel repository, i file che le harness leggono:
                      `codex` (`agents/openai.yaml` nelle skill) e `opencode`
                      (`.opencode/commands/`).
 
-Le procedure installate sono elencate in `.kit-installate`: a ogni esecuzione
-quelle non più presenti nel kit vengono rimosse, mentre le skill che il kit
-non ha installato non vengono mai toccate.
+Le procedure installate sono elencate in `.kit-installate` (e gli adapter scelti
+in `.kit-adapter`): a ogni esecuzione quelle non più presenti nel kit vengono
+rimosse, mentre le skill che il kit non ha installato non vengono mai toccate.
 
 Con `--init` crea anche i file di bootstrap (`template/repo/`: `.gitignore`,
 `README.md`) se non esistono già alla radice.
@@ -23,6 +23,7 @@ Uso (dalla radice del repository dei manuali):
 
     python3 kit/tools/installa.py
     python3 kit/tools/installa.py --init
+    python3 kit/tools/installa.py --aggiorna
     python3 kit/tools/installa.py --adapter all
     python3 kit/tools/installa.py --adapter none
     python3 kit/tools/installa.py --radice /percorso/repo-manuali --dry-run
@@ -54,8 +55,37 @@ TEMPLATE_REPO = KIT / "template" / "repo"
 # può riscrivere, da uno scritto a mano, che non si tocca senza --forza.
 MARCATORE = "`kit/contratto/AGENTS.md`"
 MANIFESTO = ".kit-installate"
+MANIFESTO_ADAPTER = ".kit-adapter"
 # Agent Skills: a-z, 0-9 e trattini singoli, non in testa né in coda.
 NOME_VALIDO = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def adapter_inferiti(radice: Path) -> list[str]:
+    """Deduce gli adapter presenti nel repository dai file già generati."""
+    trovati: list[str] = []
+    if (radice / ".claude" / "skills").is_dir() or (radice / ".claude" / "settings.json").is_file():
+        trovati.append("claude")
+    if (radice / ".gemini" / "settings.json").is_file():
+        trovati.append("gemini")
+    if (radice / ".github" / "copilot-instructions.md").is_file():
+        trovati.append("copilot")
+    if any((radice / ".agents" / "skills").glob("*/agents/openai.yaml")):
+        trovati.append("codex")
+    if (radice / ".opencode" / "commands").is_dir():
+        trovati.append("opencode")
+    return trovati
+
+
+def adapter_salvati(radice: Path) -> list[str]:
+    """Restituisce gli adapter salvati in `.kit-adapter`, o li deduce se assente."""
+    manifesto = radice / ".agents" / "skills" / MANIFESTO_ADAPTER
+    if manifesto.is_file():
+        voci = [r.strip() for r in manifesto.read_text(encoding="utf-8").splitlines() if r.strip()]
+        return [a for a in voci if a in adapters.ADAPTER_DISPONIBILI]
+    inferiti = adapter_inferiti(radice)
+    if inferiti:
+        return inferiti
+    return list(adapters.ADAPTER_PREDEFINITI)
 
 
 class Blocco(Exception):
@@ -172,6 +202,17 @@ def installa(
             manifesto.write_text(contenuto, encoding="utf-8")
         esiti.append(f"{'aggiornato' if esisteva else 'creato    '} {manifesto}")
 
+    manifesto_adapter = skills / MANIFESTO_ADAPTER
+    contenuto_adapter = "".join(f"{a}\n" for a in scelti)
+    esisteva_adapter = manifesto_adapter.exists()
+    if esisteva_adapter and manifesto_adapter.read_text(encoding="utf-8") == contenuto_adapter:
+        esiti.append(f"invariato  {manifesto_adapter}")
+    else:
+        if not dry_run:
+            skills.mkdir(parents=True, exist_ok=True)
+            manifesto_adapter.write_text(contenuto_adapter, encoding="utf-8")
+        esiti.append(f"{'aggiornato' if esisteva_adapter else 'creato    '} {manifesto_adapter}")
+
     try:
         esiti.extend(
             adapters.applica(
@@ -207,15 +248,23 @@ def main() -> int:
              "(predefinito: claude,gemini)",
     )
     parser.add_argument(
+        "--aggiorna",
+        action="store_true",
+        help="riapplica l'installazione usando gli adapter già configurati nel repository",
+    )
+    parser.add_argument(
         "--init",
         action="store_true",
         help="crea i file di bootstrap (.gitignore, README.md) da template/repo/ se assenti",
     )
     args = parser.parse_args()
 
+    if args.aggiorna and args.adapter:
+        parser.error("--aggiorna non si può combinare con --adapter")
+
     radice = args.radice.resolve()
     try:
-        scelti = adapters.risolvi_adapter(args.adapter)
+        scelti = adapter_salvati(radice) if args.aggiorna else adapters.risolvi_adapter(args.adapter)
         esiti = installa(radice, args.dry_run, args.forza, adapter=scelti, init=args.init)
     except (Blocco, ValueError) as e:
         print(f"bloccato: {e}", file=sys.stderr)

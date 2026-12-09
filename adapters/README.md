@@ -10,8 +10,8 @@ manuali non vanno modificati a mano (D7).
 
 | Adapter | Predefinito | File generati nel repo dei manuali | Scopo |
 |---|---|---|---|
-| `claude` | sì | `.claude/skills/<nome>/` (+ `.kit-installate`) | Claude Code non legge `.agents/skills/` |
-| `gemini` | sì | `.gemini/settings.json` (`context.fileName` → `AGENTS.md`) | Gemini CLI legge `GEMINI.md` di default: punta ad `AGENTS.md` senza duplicarlo |
+| `claude` | sì | `.claude/skills/<nome>/` (+ `.kit-installate`) e `.claude/settings.json` (`SessionStart`) | Claude Code non legge `.agents/skills/`; l'hook `SessionStart` esegue `verifica_kit.py` all'avvio |
+| `gemini` | sì | `.gemini/settings.json` (`context.fileName` → `AGENTS.md` + `SessionStart`) | Gemini CLI legge `GEMINI.md` di default: punta ad `AGENTS.md` e verifica aggiornamenti del kit all'avvio |
 | `copilot` | opzionale | `.github/copilot-instructions.md` | Istruzioni di repository per GitHub Copilot IDE |
 | `codex` | opzionale | `.agents/skills/<nome>/agents/openai.yaml` | Metadati UI/policy per Codex |
 | `opencode` | opzionale | `.opencode/commands/<nome>.md` (+ `.kit-installate`) | Slash command `/<nome>` per OpenCode (`subagent: true` su `valuta-conformita`) |

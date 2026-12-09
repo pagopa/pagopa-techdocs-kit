@@ -41,8 +41,9 @@ Avvia la tua harness AI dalla radice di questo repository. L'agente legge
 ## Aggiornare il kit
 
 ```bash
+python3 kit/tools/verifica_kit.py
 cd kit
 git fetch && git checkout <versione>
 cd ..
-python3 kit/tools/installa.py
+python3 kit/tools/installa.py --aggiorna
 ```

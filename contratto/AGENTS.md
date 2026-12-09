@@ -52,6 +52,28 @@ Tutti gli script `python3 kit/tools/...` vanno eseguiti **dalla radice del
 repository dei manuali** (oppure passando esplicitamente `--radice <percorso>`),
 mai da dentro `kit/` o dalla cartella di un singolo manuale senza `--radice`.
 
+## Aggiornamento del kit a inizio sessione
+
+A inizio sessione, esegui dalla radice del repository (a meno che l'ambiente
+non lo abbia già eseguito automaticamente tramite hook `SessionStart`):
+
+```
+python3 kit/tools/verifica_kit.py
+```
+
+Il tool verifica con un `git fetch` in `kit/` se esiste una nuova versione del
+kit sul remoto e controlla se `AGENTS.md`, `.agents/skills/` e gli adapter
+configurati sono allineati a `kit/`.
+
+- Se segnala un **aggiornamento disponibile** o **file non allineati** (esito `2`
+  o avviso dal hook `SessionStart`): **informane l'utente** mostrando la
+  proposta restituita dal tool (`git -C kit ...` e/o
+  `python3 kit/tools/installa.py --aggiorna`).
+- **Non modificare mai** `kit/`, `AGENTS.md` o gli adapter senza conferma
+  esplicita dell'utente.
+- Se segnala solo che il remoto non è raggiungibile (offline o timeout), prosegui
+  normalmente.
+
 ## Stato dei manuali a inizio sessione
 
 Prima di lavorare su un manuale, esegui dalla radice del repository:
