@@ -12,7 +12,7 @@ Esegue quattro serie di controlli con la sola libreria standard:
    `template/ticket-jira.md` e `template/manuale/_lavorazione/stato-manuale.md`.
 4. **Test end-to-end dei tools** (`oggi.py`, `installa.py`, `verifica_kit.py`,
    `stato.py`, `crea.py`, `ticket.py`, `registra.py`, `estrai_docx.py`,
-   `esporta.py`) su una copia temporanea di `esempi/repo-manuali-prova/`, senza
+   `esporta.py`, `metadati.py`) su una copia temporanea di `esempi/repo-manuali-prova/`, senza
    modificare il repository di prova.
 
 Uso (dalla radice del kit):
@@ -582,6 +582,9 @@ def verifica_tools() -> list[str]:
             chk((repo / dati_e["file"]).is_file(), "esporta.py html: file HTML non creato")
             chk(any("mermaid" in a for a in dati_e["avvisi"]), "esporta.py html: avviso mermaid mancante")
 
+        # 4.7b metadati.py (vocabolario ridotto offline; il manuale è pubblicato-in-prod)
+        errori.extend(verifica_metadati(repo, manuale, tmp))
+
         bare = tmp / "remoto.git"
         subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
         subprocess.run(["git", "-C", str(repo), "init", "-q", "-b", "main"], check=True)
@@ -697,6 +700,169 @@ def verifica_tools() -> list[str]:
             r.returncode == 0 and "v1.1.0" in json.loads(r.stdout).get("systemMessage", ""),
             f"verifica_kit hook v1.1.0 inatteso: {r.stdout}",
         )
+
+    return errori
+
+
+def verifica_metadati(repo: Path, manuale: str, tmp: Path) -> list[str]:
+    """Test di `metadati.py` su una copia del repository di prova, senza rete."""
+    import metadati as mm
+
+    errori: list[str] = []
+
+    def chk(cond: bool, msg: str) -> None:
+        if not cond:
+            errori.append(msg)
+
+    def esegui(*args: str) -> subprocess.CompletedProcess:
+        return esegui_tool("metadati.py", [*args, "--radice", str(repo)], repo)
+
+    def json_di(r: subprocess.CompletedProcess):
+        try:
+            return json.loads(r.stdout)
+        except json.JSONDecodeError:
+            return {}
+
+    # YAML: andata e ritorno del sottoinsieme scritto, e frontmatter estranei semplici.
+    campione = {
+        "a": "l'apostrofo: \"virgolette\" e #cancelletto\na capo", "n": 1, "f": 1.5, "b": True, "z": None,
+        "vuota": [], "mappa_vuota": {}, "lista": ["x", "y: z"],
+        "schema": {"@type": "HowTo", "step": [{"@type": "HowToStep", "position": 1, "text": "è"},
+                                              {"@type": "HowToStep", "about": {"@type": "Thing", "name": "n"}}]},
+    }
+    try:
+        chk(mm.yaml_carica("\n".join(mm.yaml_dump(campione)) + "\n") == campione,
+            "metadati.py: il frontmatter scritto non si rilegge identico")
+        chk(mm.yaml_carica("title: Guida: parte 1\ntags:\n- a\n- 'b'\n") ==
+            {"title": "Guida: parte 1", "tags": ["a", "b"]},
+            "metadati.py: frontmatter estraneo semplice non letto")
+    except Exception as e:  # noqa: BLE001
+        errori.append(f"metadati.py: YAML: {e}")
+
+    ridotto = KIT / "esempi" / "schemaorg" / "schemaorg-ridotto.jsonld"
+    vuota = tmp / "radice-vuota"
+    vuota.mkdir()
+    r = esegui_tool("metadati.py", ["vocabolario", "--radice", str(vuota),
+                                    "--sorgente", "http://127.0.0.1:9/schemaorg.jsonld"], vuota)
+    chk(r.returncode == 5, f"metadati.py vocabolario offline senza cache rc={r.returncode} (atteso 5)")
+
+    r = esegui("vocabolario", "--sorgente", str(ridotto))
+    chk(r.returncode == 0 and json_di(r).get("stato") == "scaricato",
+        f"metadati.py vocabolario --sorgente rc={r.returncode}: {r.stdout}{r.stderr}")
+    cache = repo / "_cache" / "schemaorg" / "schemaorg-current-https.jsonld"
+    chk(cache.is_file() and (repo / "_cache" / ".gitignore").is_file(),
+        "metadati.py vocabolario: cache o .gitignore di _cache/ mancanti")
+    r = esegui("vocabolario", "--sorgente", str(ridotto))
+    chk(r.returncode == 0 and json_di(r).get("stato") == "invariato",
+        f"metadati.py vocabolario ripetuto non invariato: {r.stdout}")
+    r = esegui("vocabolario", "--sorgente", "http://127.0.0.1:9/schemaorg.jsonld")
+    chk(r.returncode == 0 and json_di(r).get("stato") == "cache" and json_di(r).get("avvisi"),
+        f"metadati.py vocabolario offline con cache rc={r.returncode}: {r.stdout}")
+
+    r = esegui("cerca", "--termine", "how to")
+    chk(r.returncode == 0 and json_di(r) and json_di(r)[0]["tipo"] == "HowTo",
+        f"metadati.py cerca: atteso HowTo in testa: {r.stdout[:200]}")
+    r = esegui("descrivi", "--tipo", "HowTo")
+    nomi = [p["nome"] for p in json_di(r).get("proprieta", [])] if r.returncode == 0 else []
+    chk("step" in nomi and "name" in nomi and "awards" not in nomi,
+        f"metadati.py descrivi HowTo: proprietà inattese {nomi}")
+    r = esegui("descrivi", "--tipo", "Inesistente")
+    chk(r.returncode == 1, f"metadati.py descrivi tipo inesistente rc={r.returncode} (atteso 1)")
+
+    m = repo / manuale
+    tut = m / "02-tutorial" / "2.1 - come-creare-una-prenotazione.md"
+    corpo = tut.read_text(encoding="utf-8")
+    ref = m / "03-riferimenti-tecnici" / "3.1 - api-prenotazioni.md"
+    ref.write_text("---\ntitle: API\n---\n# API Prenotazioni\n\nRiferimento.\n", encoding="utf-8")
+
+    r = esegui("pagine", "--manuale", manuale)
+    stati = {p["pagina"]: p["metadati"] for p in json_di(r).get("pagine", [])}
+    chk(r.returncode == 0 and stati == {
+        "02-tutorial/2.1 - come-creare-una-prenotazione.md": "assenti",
+        "03-riferimenti-tecnici/3.1 - api-prenotazioni.md": "estranei"},
+        f"metadati.py pagine inatteso: {stati}")
+
+    dati = tmp / "metadati-tutorial.json"
+    scelte = {
+        "livello": "intermedio", "ruoli_utente": ["partner tecnologico"], "tecnologie": ["REST"],
+        "parole_chiave": ["prenotazione", "API"],
+        "argomenti_correlati": ["03-riferimenti-tecnici/3.1 - api-prenotazioni.md"],
+        "schema": {"@type": "HowTo", "description": "Come creare una prenotazione.",
+                   "step": [{"@type": "HowToStep", "position": 1, "text": "Invia la richiesta."}]},
+    }
+    dati.write_text(json.dumps(scelte), encoding="utf-8")
+    pagina = ["--manuale", manuale, "--pagina", "02-tutorial/2.1 - come-creare-una-prenotazione.md",
+              "--dati", str(dati)]
+
+    r = esegui("scrivi", *pagina)
+    chk(r.returncode == 4, f"metadati.py scrivi su manuale pubblicato senza --conferma rc={r.returncode} (atteso 4)")
+
+    sbagliate = dict(scelte, ruoli_utente=["PSP"], livello="esperto",
+                     schema={"@type": "TechArticle", "description": "x", "step": [], "awards": "x",
+                             "fooBar": 1, "about": {"name": "senza tipo"}})
+    dati.write_text(json.dumps(sbagliate), encoding="utf-8")
+    r = esegui("scrivi", *pagina, "--conferma")
+    testo_errori = " ".join(json_di(r).get("errori", []))
+    chk(r.returncode == 2 and all(s in testo_errori for s in (
+        "'PSP'", "livello", "schema.step", "schema.awards: superata", "schema.fooBar", "schema.about: manca @type")),
+        f"metadati.py scrivi non valido: rc={r.returncode}, errori={testo_errori}")
+    dati.write_text(json.dumps(dict(scelte, schema={"@type": "WebAPI", "description": "x"})), encoding="utf-8")
+    r = esegui("scrivi", *pagina, "--conferma")
+    chk(r.returncode == 2 and "non discende da CreativeWork" in r.stdout,
+        f"metadati.py scrivi con @type non CreativeWork rc={r.returncode}")
+
+    dati.write_text(json.dumps(scelte), encoding="utf-8")
+    r = esegui("scrivi", *pagina, "--conferma", "--dry-run")
+    chk(r.returncode == 0 and tut.read_text(encoding="utf-8") == corpo,
+        f"metadati.py scrivi --dry-run rc={r.returncode} o ha scritto: {r.stdout}{r.stderr}")
+    r = esegui("scrivi", *pagina, "--conferma")
+    chk(r.returncode == 0, f"metadati.py scrivi rc={r.returncode}: {r.stdout}{r.stderr}")
+    grezzo, dopo = mm.separa(tut.read_text(encoding="utf-8"))
+    fm = mm.yaml_carica(grezzo or "")
+    chk(dopo.lstrip("\n") == corpo, "metadati.py scrivi: il corpo della pagina è cambiato")
+    chk(fm.get("ruoli_utente") == ["Partner Tecnologico"]
+        and fm.get("schema", {}).get("name") == "Come creare una prenotazione"
+        and fm.get("schema", {}).get("audience") == [{"@type": "Audience", "audienceType": "Partner Tecnologico"}]
+        and fm.get("prodotto", {}).get("versione") == "v1.0.0",
+        f"metadati.py scrivi: frontmatter inatteso {fm}")
+
+    r = esegui("scrivi", *pagina, "--conferma")
+    chk(r.returncode == 3, f"metadati.py scrivi ripetuto rc={r.returncode} (atteso 3)")
+    dati.write_text(json.dumps(dict(scelte, livello="avanzato")), encoding="utf-8")
+    r = esegui("scrivi", *pagina, "--conferma")
+    chk(r.returncode == 4, f"metadati.py scrivi su metadati esistenti senza --forza rc={r.returncode} (atteso 4)")
+    r = esegui("scrivi", *pagina, "--conferma", "--forza")
+    chk(r.returncode == 0, f"metadati.py scrivi --forza rc={r.returncode}: {r.stdout}{r.stderr}")
+
+    dati_ref = tmp / "metadati-ref.json"
+    dati_ref.write_text(json.dumps({
+        "livello": "avanzato", "ruoli_utente": ["Partner Tecnologico"], "parole_chiave": ["API"],
+        "schema": {"@type": "APIReference", "description": "Riferimento dell'API.", "programmingModel": "REST"},
+    }), encoding="utf-8")
+    r = esegui("scrivi", "--manuale", manuale, "--pagina", "3.1 - api-prenotazioni.md",
+               "--dati", str(dati_ref), "--conferma")
+    fm_ref = mm.yaml_carica(mm.separa(ref.read_text(encoding="utf-8"))[0] or "")
+    chk(r.returncode == 0 and fm_ref.get("title") == "API"
+        and fm_ref.get("schema", {}).get("proficiencyLevel") == "Expert",
+        f"metadati.py scrivi su frontmatter estraneo rc={r.returncode}: {fm_ref}")
+
+    r = esegui("valida", "--manuale", manuale, "--vocabolario", str(ridotto))
+    chk(r.returncode == 0 and json_di(r).get("errori") == 0,
+        f"metadati.py valida rc={r.returncode}: {r.stdout[:400]}")
+
+    r = esegui_tool("esporta.py", ["html", "--radice", str(repo), "--manuale", manuale], repo)
+    html_file = repo / json_di(r).get("file", "_") if r.returncode == 0 else None
+    chk(html_file is not None and html_file.is_file()
+        and "metadati:" not in html_file.read_text(encoding="utf-8"),
+        "esporta.py html: il frontmatter dei metadati è finito nella copia HTML")
+
+    tut.write_text(tut.read_text(encoding="utf-8").replace(
+        "# Come creare una prenotazione", "# Come si crea una prenotazione"), encoding="utf-8")
+    r = esegui("valida", "--manuale", manuale)
+    chk(r.returncode == 2 and "schema.name" in r.stdout,
+        f"metadati.py valida con titolo cambiato rc={r.returncode} (atteso 2)")
+    tut.write_text(tut.read_text(encoding="utf-8").replace(
+        "# Come si crea una prenotazione", "# Come creare una prenotazione"), encoding="utf-8")
 
     return errori
 

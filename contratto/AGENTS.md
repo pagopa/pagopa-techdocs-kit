@@ -29,6 +29,7 @@ per quei ruoli.
 | --- | --- | --- |
 | `kit/knowledge/01-manuale-editoriale.md` | Manuale editoriale completo: sezioni, processo dettagliato, stile, naming, template, checklist | **Sempre**, prima di produrre l'output di una fase (gap analysis, indice, capitolo) |
 | `kit/knowledge/02-framework-techdocs.md` | Framework TechDocs (Diátaxis PagoPA): i 4 tipi, la bussola decisionale, regole e anti-pattern per tipo | Quando classifichi un contenuto o hai dubbi su che tipo di documento stai scrivendo |
+| `kit/knowledge/03-metadati-schemaorg.md` | Metadati semantici delle pagine: classificazione TechDocs, ruoli, parole chiave e blocco JSON-LD schema.org | Quando aggiungi o rigeneri il frontmatter di metadati di una pagina (procedura `aggiungi-metadati`) |
 | `kit/knowledge/processo/griglia-conformita.md` | Rubrica di conformità (framework TechDocs + processo HITL): criteri, severità, calcolo del verdetto | Quando attesti la conformità di un manuale **già pubblicato** (procedura `valuta-conformita`, fase F4.5) |
 | `kit/knowledge/processo/hitl.md` | Processo HITL: fasi F0–F5 e attestazione di conformità F4.5, ruoli (Product PM, TDPM, SME, HTV, AI) e matrice RACI | Quando serve sapere **chi** decide, valida o approva un passaggio (governance, non contenuto) |
 | `kit/knowledge/processo/ticket-jira.md` | Come si traccia su JIRA il ciclo di un manuale: istanza, ticket ripetibili, gate, mappe RACI e stato, convenzioni | Quando si pianifica o si traccia il lavoro su un manuale a livello di progetto. L'elenco dei ticket è in `kit/template/ticket-jira.md` |
@@ -235,7 +236,10 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
   unità di contenuto, nominato `<N>.<M> - <slug-del-titolo>.md`, con `N` il
   numero della sezione (`2.3 - come-creare-un-avviso.md` in `02-tutorial/`): il
   prefisso ordina i capitoli, e `1.1` è la pagina introduttiva del manuale
-  nell'esportazione.
+  nell'esportazione. Il frontmatter di **metadati** in testa a un capitolo
+  (`metadati:`, classificazione e JSON-LD schema.org) si scrive **solo** con
+  `kit/tools/metadati.py` (procedura `aggiungi-metadati`), mai a mano; le scelte
+  da cui nasce restano in `_lavorazione/metadati/`.
 - `.gitbook/assets/` — immagini e allegati dei capitoli.
 
 Gap analysis, domande aperte e proposte di indice vanno SEMPRE in
@@ -246,6 +250,8 @@ Alla radice del repository dei manuali, fuori dai manuali:
 - `_esportazione/` — copie HTML di lavoro dei manuali, prodotte dalla procedura
   `esporta`. Sono **locali**: la cartella si esclude da git da sé, non si
   committa e non si modifica a mano (si rigenera).
+- `_cache/` — cache locale dei tools (es. il vocabolario schema.org di
+  `kit/tools/metadati.py`). Si esclude da git da sé e si rigenera.
 - `techdocs.toml` — remote e branch su cui la procedura `esporta` fa il push
   del repository. Si scrive con `kit/tools/esporta.py configura`.
 

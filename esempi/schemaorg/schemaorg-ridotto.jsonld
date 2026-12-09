@@ -1,0 +1,1144 @@
+{
+ "@context": {
+  "schema": "https://schema.org/",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ },
+ "@graph": [
+  {
+   "@id": "schema:APIReference",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Reference documentation for application programming interfaces (APIs).",
+   "rdfs:label": "APIReference",
+   "rdfs:subClassOf": {
+    "@id": "schema:TechArticle"
+   }
+  },
+  {
+   "@id": "schema:Article",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "An article, such as a news article or piece of investigative report. Newspapers and magazines have articles of many different types and this is intended to cover them all.\\n\\nSee also [blog post](https://blog.schema.org/2014/09/02/schema-org-support-for-bibliographic-relationships-and-periodicals/).",
+   "rdfs:label": "Article",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:Audience",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Intended audience for an item, i.e. the group for whom the item was created.",
+   "rdfs:label": "Audience",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:Boolean",
+   "@type": [
+    "rdfs:Class",
+    "schema:DataType"
+   ],
+   "rdfs:comment": "Boolean: True or False.",
+   "rdfs:label": "Boolean"
+  },
+  {
+   "@id": "schema:CreativeWork",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "The most generic kind of creative work, including books, movies, photographs, software programs, etc.",
+   "rdfs:label": "CreativeWork",
+   "rdfs:subClassOf": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:DataType",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "The basic data types such as Integers, Strings, etc.",
+   "rdfs:label": "DataType"
+  },
+  {
+   "@id": "schema:Date",
+   "@type": [
+    "rdfs:Class",
+    "schema:DataType"
+   ],
+   "rdfs:comment": "A date value in [ISO 8601 date format](http://en.wikipedia.org/wiki/ISO_8601).",
+   "rdfs:label": "Date"
+  },
+  {
+   "@id": "schema:DateTime",
+   "@type": [
+    "rdfs:Class",
+    "schema:DataType"
+   ],
+   "rdfs:comment": "A combination of date and time of day in the form [-]CCYY-MM-DDThh:mm:ss[Z|(+|-)hh:mm] (see Chapter 5.4 of ISO 8601).",
+   "rdfs:label": "DateTime"
+  },
+  {
+   "@id": "schema:DefinedTerm",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A word, name, acronym, phrase, etc. with a formal definition. Often used in the context of category or subject classification, glossaries or dictionaries, product or creative work types, etc. Use the name property for the term being defined, use termCode if the term has an alpha-numeric code allocated, use description to provide the definition of the term. Use the about property to specify what the term is about.",
+   "rdfs:label": "DefinedTerm",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:DefinedTermSet",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A set of defined terms, for example a set of categories or a classification scheme, a glossary, dictionary or enumeration. Use the about property to specify what the term set is about.",
+   "rdfs:label": "DefinedTermSet",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:Duration",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Quantity: Duration (use [ISO 8601 duration format](http://en.wikipedia.org/wiki/ISO_8601)).",
+   "rdfs:label": "Duration",
+   "rdfs:subClassOf": {
+    "@id": "schema:Quantity"
+   }
+  },
+  {
+   "@id": "schema:Enumeration",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Lists or enumerations—for example, a list of cuisines or music genres, etc.",
+   "rdfs:label": "Enumeration",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:FAQPage",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A [[FAQPage]] is a [[WebPage]] presenting one or more \"[Frequently asked questions](https://en.wikipedia.org/wiki/FAQ)\" (see also [[QAPage]]).",
+   "rdfs:label": "FAQPage",
+   "rdfs:subClassOf": {
+    "@id": "schema:WebPage"
+   }
+  },
+  {
+   "@id": "schema:HowTo",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Instructions that explain how to achieve a result by performing a sequence of steps.",
+   "rdfs:label": "HowTo",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:HowToDirection",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A direction indicating a single action to do in the instructions for how to achieve a result.",
+   "rdfs:label": "HowToDirection",
+   "rdfs:subClassOf": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:ListItem"
+    }
+   ]
+  },
+  {
+   "@id": "schema:HowToItem",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "An item used as either a tool or supply when performing the instructions for how to achieve a result.",
+   "rdfs:label": "HowToItem",
+   "rdfs:subClassOf": {
+    "@id": "schema:ListItem"
+   }
+  },
+  {
+   "@id": "schema:HowToSection",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A sub-grouping of steps in the instructions for how to achieve a result (e.g. steps for making a pie crust within a pie recipe).",
+   "rdfs:label": "HowToSection",
+   "rdfs:subClassOf": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:ItemList"
+    },
+    {
+     "@id": "schema:ListItem"
+    }
+   ]
+  },
+  {
+   "@id": "schema:HowToStep",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A step in the instructions for how to achieve a result. It is an ordered list with HowToDirection and/or HowToTip items.",
+   "rdfs:label": "HowToStep",
+   "rdfs:subClassOf": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:ItemList"
+    },
+    {
+     "@id": "schema:ListItem"
+    }
+   ]
+  },
+  {
+   "@id": "schema:HowToSupply",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A supply consumed when performing the instructions for how to achieve a result.",
+   "rdfs:label": "HowToSupply",
+   "rdfs:subClassOf": {
+    "@id": "schema:HowToItem"
+   }
+  },
+  {
+   "@id": "schema:HowToTip",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "An explanation in the instructions for how to achieve a result. It provides supplementary information about a technique, supply, author's preference, etc. It can explain what could be done, or what should not be done, but doesn't specify what should be done (see HowToDirection).",
+   "rdfs:label": "HowToTip",
+   "rdfs:subClassOf": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:ListItem"
+    }
+   ]
+  },
+  {
+   "@id": "schema:HowToTool",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A tool used (but not consumed) when performing instructions for how to achieve a result.",
+   "rdfs:label": "HowToTool",
+   "rdfs:subClassOf": {
+    "@id": "schema:HowToItem"
+   }
+  },
+  {
+   "@id": "schema:Intangible",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A utility class that serves as the umbrella for a number of 'intangible' things such as quantities, structured values, etc.",
+   "rdfs:label": "Intangible",
+   "rdfs:subClassOf": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:Integer",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Data type: Integer.",
+   "rdfs:label": "Integer",
+   "rdfs:subClassOf": {
+    "@id": "schema:Number"
+   }
+  },
+  {
+   "@id": "schema:ItemList",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A list of items of any sort&#x2014;for example, Top 10 Movies About Weathermen, or Top 100 Party Songs. Not to be confused with HTML lists, which are often used only for formatting.",
+   "rdfs:label": "ItemList",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:Language",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Natural languages such as Spanish, Tamil, Hindi, English, etc. Formal language code tags expressed in [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) can be used via the [[alternateName]] property. The Language type previously also covered programming languages such as Scheme and Lisp, which are now best represented using [[ComputerLanguage]].",
+   "rdfs:label": "Language",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:LearningResource",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "The LearningResource type can be used to indicate [[CreativeWork]]s (whether physical or digital) that have a particular and explicit orientation towards learning, education, skill acquisition, and other educational purposes.\n\n[[LearningResource]] is expected to be used as an addition to a primary type such as [[Book]], [[VideoObject]], [[Product]] etc.\n\n[[EducationEvent]] serves a similar purpose for event-like things (e.g. a [[Trip]]). A [[LearningResource]] may be created as a result of an [[EducationEvent]], for example by recording one.",
+   "rdfs:label": "LearningResource",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:isPartOf": {
+    "@id": "https://pending.schema.org"
+   }
+  },
+  {
+   "@id": "schema:Legislation",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A legal document such as an act, decree, bill, etc. (enforceable or not) or a component of a legal act (like an article).",
+   "rdfs:label": "Legislation",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:ListItem",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "An list item, e.g. a step in a checklist or how-to description.",
+   "rdfs:label": "ListItem",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:MediaObject",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A media object, such as an image, video, audio, or text object embedded in a web page or a downloadable dataset i.e. DataDownload. Note that a creative work may have many media objects associated with it on the same web page. For example, a page about a single song (MusicRecording) may have a music video (VideoObject), and a high and low bandwidth audio stream (2 AudioObject's).",
+   "rdfs:label": "MediaObject",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:Number",
+   "@type": [
+    "rdfs:Class",
+    "schema:DataType"
+   ],
+   "rdfs:comment": "Data type: Number.\\n\\nUsage guidelines:\\n\\n* Use values from 0123456789 (Unicode 'DIGIT ZERO' (U+0030) to 'DIGIT NINE' (U+0039)) rather than superficially similar Unicode symbols.\\n* Use '.' (Unicode 'FULL STOP' (U+002E)) rather than ',' to indicate a decimal point. Avoid using these symbols as a readability separator.",
+   "rdfs:label": "Number"
+  },
+  {
+   "@id": "schema:Organization",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "An organization such as a school, NGO, corporation, club, etc.",
+   "rdfs:label": "Organization",
+   "rdfs:subClassOf": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:Person",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A person (alive, dead, undead, or fictional).",
+   "rdfs:label": "Person",
+   "rdfs:subClassOf": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:Quantity",
+   "@type": [
+    "rdfs:Class",
+    "schema:DataType"
+   ],
+   "rdfs:comment": "Quantities such as distance, time, mass, weight, etc. Particular instances of say Mass are strings like '3 kg' or '4 milligrams'.",
+   "rdfs:label": "Quantity"
+  },
+  {
+   "@id": "schema:Service",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A service provided by an organization, e.g. delivery service, print services, etc.",
+   "rdfs:label": "Service",
+   "rdfs:subClassOf": {
+    "@id": "schema:Intangible"
+   }
+  },
+  {
+   "@id": "schema:SoftwareApplication",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A software application.",
+   "rdfs:label": "SoftwareApplication",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:TechArticle",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A technical article - Example: How-to (task) topics, step-by-step, procedural troubleshooting, specifications, etc.",
+   "rdfs:label": "TechArticle",
+   "rdfs:subClassOf": {
+    "@id": "schema:Article"
+   }
+  },
+  {
+   "@id": "schema:Text",
+   "@type": [
+    "rdfs:Class",
+    "schema:DataType"
+   ],
+   "rdfs:comment": "Data type: Text.",
+   "rdfs:label": "Text"
+  },
+  {
+   "@id": "schema:TextObject",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A text file. The text can be unformatted or contain markup, html, etc.",
+   "rdfs:label": "TextObject",
+   "rdfs:subClassOf": {
+    "@id": "schema:MediaObject"
+   }
+  },
+  {
+   "@id": "schema:Thing",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "The most generic type of item.",
+   "rdfs:label": "Thing"
+  },
+  {
+   "@id": "schema:URL",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "Data type: URL.",
+   "rdfs:label": "URL",
+   "rdfs:subClassOf": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:WebAPI",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "An application programming interface accessible over Web/Internet technologies.",
+   "rdfs:label": "WebAPI",
+   "rdfs:subClassOf": {
+    "@id": "schema:Service"
+   }
+  },
+  {
+   "@id": "schema:WebPage",
+   "@type": "rdfs:Class",
+   "rdfs:comment": "A web page. Every web page is implicitly assumed to be declared to be of type WebPage, so the various properties about that webpage, such as <code>breadcrumb</code> may be used. We recommend explicit declaration if these properties are specified, but if they are found outside of an itemscope, they will be assumed to be about the page.",
+   "rdfs:label": "WebPage",
+   "rdfs:subClassOf": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:about",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The subject matter of an object.",
+   "rdfs:label": "about",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:DefinedTerm"
+    },
+    {
+     "@id": "schema:DefinedTermSet"
+    }
+   ],
+   "schema:rangeIncludes": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:alternateName",
+   "@type": "rdf:Property",
+   "rdfs:comment": "An alias for the item.",
+   "rdfs:label": "alternateName",
+   "schema:domainIncludes": {
+    "@id": "schema:Thing"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:assemblyVersion",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Associated product/technology version. E.g., .NET Framework 4.5.",
+   "rdfs:label": "assemblyVersion",
+   "schema:domainIncludes": {
+    "@id": "schema:APIReference"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:audience",
+   "@type": "rdf:Property",
+   "rdfs:comment": "An intended audience, i.e. a group for whom something was created.",
+   "rdfs:label": "audience",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:Service"
+    }
+   ],
+   "schema:rangeIncludes": {
+    "@id": "schema:Audience"
+   }
+  },
+  {
+   "@id": "schema:audienceType",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The target group associated with a given audience (e.g. veterans, car owners, musicians, etc.).",
+   "rdfs:label": "audienceType",
+   "schema:domainIncludes": {
+    "@id": "schema:Audience"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:author",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The author of this content or rating. Please note that author is special in that HTML 5 provides a special mechanism for indicating authorship via the rel tag. That is equivalent to this and may be used interchangeably.",
+   "rdfs:label": "author",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Organization"
+    },
+    {
+     "@id": "schema:Person"
+    }
+   ]
+  },
+  {
+   "@id": "schema:awards",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Awards won by or for this item.",
+   "rdfs:label": "awards",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:Organization"
+    },
+    {
+     "@id": "schema:Person"
+    }
+   ],
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   },
+   "schema:supersededBy": {
+    "@id": "schema:award"
+   }
+  },
+  {
+   "@id": "schema:citation",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A citation or reference to another creative work, such as another publication, web page, scholarly article, etc.",
+   "rdfs:label": "citation",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:dateModified",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The date on which the CreativeWork was most recently modified or when the item's entry was modified within a DataFeed.",
+   "rdfs:label": "dateModified",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Date"
+    },
+    {
+     "@id": "schema:DateTime"
+    }
+   ]
+  },
+  {
+   "@id": "schema:datePublished",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Date of first publication or broadcast. For example the date a [[CreativeWork]] was broadcast or a [[Certification]] was issued.",
+   "rdfs:label": "datePublished",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Date"
+    },
+    {
+     "@id": "schema:DateTime"
+    }
+   ]
+  },
+  {
+   "@id": "schema:dependencies",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Prerequisites needed to fulfill steps in article.",
+   "rdfs:label": "dependencies",
+   "schema:domainIncludes": {
+    "@id": "schema:TechArticle"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:description",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A description of the item.",
+   "rdfs:label": "description",
+   "schema:domainIncludes": {
+    "@id": "schema:Thing"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Text"
+    },
+    {
+     "@id": "schema:TextObject"
+    }
+   ]
+  },
+  {
+   "@id": "schema:documentation",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Further documentation describing the Web API in more detail.",
+   "rdfs:label": "documentation",
+   "schema:domainIncludes": {
+    "@id": "schema:WebAPI"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:URL"
+    }
+   ]
+  },
+  {
+   "@id": "schema:educationalLevel",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The level in terms of progression through an educational or training context. Examples of educational levels include 'beginner', 'intermediate' or 'advanced', and formal sets of level indicators.",
+   "rdfs:label": "educationalLevel",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:LearningResource"
+    }
+   ],
+   "schema:isPartOf": {
+    "@id": "https://pending.schema.org"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:DefinedTerm"
+    },
+    {
+     "@id": "schema:Text"
+    },
+    {
+     "@id": "schema:URL"
+    }
+   ]
+  },
+  {
+   "@id": "schema:executableLibraryName",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Library file name, e.g., mscorlib.dll, system.web.dll.",
+   "rdfs:label": "executableLibraryName",
+   "schema:domainIncludes": {
+    "@id": "schema:APIReference"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:genre",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Genre of the creative work, broadcast channel or group.",
+   "rdfs:label": "genre",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:DefinedTerm"
+    },
+    {
+     "@id": "schema:Text"
+    },
+    {
+     "@id": "schema:URL"
+    }
+   ]
+  },
+  {
+   "@id": "schema:hasDefinedTerm",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A Defined Term contained in this term set.",
+   "rdfs:label": "hasDefinedTerm",
+   "schema:domainIncludes": {
+    "@id": "schema:DefinedTermSet"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:DefinedTerm"
+   }
+  },
+  {
+   "@id": "schema:hasPart",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Indicates an item or CreativeWork that is part of this item, or CreativeWork (in some sense).",
+   "rdfs:label": "hasPart",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:CreativeWork"
+   }
+  },
+  {
+   "@id": "schema:headline",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Headline of the article.",
+   "rdfs:label": "headline",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:inDefinedTermSet",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A [[DefinedTermSet]] that contains this term.",
+   "rdfs:label": "inDefinedTermSet",
+   "schema:domainIncludes": {
+    "@id": "schema:DefinedTerm"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:DefinedTermSet"
+    },
+    {
+     "@id": "schema:URL"
+    }
+   ]
+  },
+  {
+   "@id": "schema:inLanguage",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The language of the content or performance or used in an action. Please use one of the language codes from the [IETF BCP 47 standard](http://tools.ietf.org/html/bcp47). See also [[availableLanguage]].",
+   "rdfs:label": "inLanguage",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Language"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:isPartOf",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Indicates an item or CreativeWork that this item, or CreativeWork (in some sense), is part of.",
+   "rdfs:label": "isPartOf",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:URL"
+    }
+   ]
+  },
+  {
+   "@id": "schema:itemListElement",
+   "@type": "rdf:Property",
+   "rdfs:comment": "For itemListElement values, you can use simple strings (e.g. \"Peter\", \"Paul\", \"Mary\"), existing entities, or use ListItem.\\n\\nText values are best if the elements in the list are plain strings. Existing entities are best for a simple, unordered list of existing things in your data. ListItem is used with ordered lists when you want to provide additional context about the element in that list or when the same item might be in different places in different lists.\\n\\nNote: The order of elements in your mark-up is not sufficient for indicating the order or elements.  Use ListItem with a 'position' property in such cases.",
+   "rdfs:label": "itemListElement",
+   "schema:domainIncludes": {
+    "@id": "schema:ItemList"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:ListItem"
+    },
+    {
+     "@id": "schema:Text"
+    },
+    {
+     "@id": "schema:Thing"
+    }
+   ]
+  },
+  {
+   "@id": "schema:keywords",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Keywords or tags used to describe some item. Multiple textual entries in a keywords list are typically delimited by commas, or by repeating the property.",
+   "rdfs:label": "keywords",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:Organization"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:DefinedTerm"
+    },
+    {
+     "@id": "schema:Text"
+    },
+    {
+     "@id": "schema:URL"
+    }
+   ]
+  },
+  {
+   "@id": "schema:learningResourceType",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The predominant type or kind characterizing the learning resource. For example, 'presentation', 'handout'.",
+   "rdfs:label": "learningResourceType",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:LearningResource"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:DefinedTerm"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:mainEntity",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Indicates the primary entity described in some page or other CreativeWork.",
+   "rdfs:label": "mainEntity",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:mentions",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Indicates that the CreativeWork contains a reference to, but is not necessarily about a concept.",
+   "rdfs:label": "mentions",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Thing"
+   }
+  },
+  {
+   "@id": "schema:name",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The name of the item.",
+   "rdfs:label": "name",
+   "schema:domainIncludes": {
+    "@id": "schema:Thing"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:position",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The position of an item in a series or sequence of items.",
+   "rdfs:label": "position",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:ListItem"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Integer"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:proficiencyLevel",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Proficiency needed for this content; expected values: 'Beginner', 'Expert'.",
+   "rdfs:label": "proficiencyLevel",
+   "schema:domainIncludes": {
+    "@id": "schema:TechArticle"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:programmingModel",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Indicates whether API is managed or unmanaged.",
+   "rdfs:label": "programmingModel",
+   "schema:domainIncludes": {
+    "@id": "schema:APIReference"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:publisher",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The publisher of the article in question.",
+   "rdfs:label": "publisher",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Organization"
+    },
+    {
+     "@id": "schema:Person"
+    }
+   ]
+  },
+  {
+   "@id": "schema:sameAs",
+   "@type": "rdf:Property",
+   "rdfs:comment": "URL of a reference Web page that unambiguously indicates the item's identity. E.g. the URL of the item's Wikipedia page, Wikidata entry, or official website.",
+   "rdfs:label": "sameAs",
+   "schema:domainIncludes": {
+    "@id": "schema:Thing"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:URL"
+   }
+  },
+  {
+   "@id": "schema:step",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A single step item (as HowToStep, text, document, video, etc.) or a HowToSection.",
+   "rdfs:label": "step",
+   "schema:domainIncludes": {
+    "@id": "schema:HowTo"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:HowToSection"
+    },
+    {
+     "@id": "schema:HowToStep"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:steps",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A single step item (as HowToStep, text, document, video, etc.) or a HowToSection (originally misnamed 'steps'; 'step' is preferred).",
+   "rdfs:label": "steps",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:HowTo"
+    },
+    {
+     "@id": "schema:HowToSection"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:ItemList"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ],
+   "schema:supersededBy": {
+    "@id": "schema:step"
+   }
+  },
+  {
+   "@id": "schema:supply",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A sub-property of instrument. A supply consumed when performing instructions or a direction.",
+   "rdfs:label": "supply",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:HowTo"
+    },
+    {
+     "@id": "schema:HowToDirection"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:HowToSupply"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:targetPlatform",
+   "@type": "rdf:Property",
+   "rdfs:comment": "Type of app development: phone, Metro style, desktop, XBox, etc.",
+   "rdfs:label": "targetPlatform",
+   "schema:domainIncludes": {
+    "@id": "schema:APIReference"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:teaches",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The item being described is intended to help a person learn the competency or learning outcome defined by the referenced term.",
+   "rdfs:label": "teaches",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:CreativeWork"
+    },
+    {
+     "@id": "schema:LearningResource"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:DefinedTerm"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:termCode",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A code that identifies this [[DefinedTerm]] within a [[DefinedTermSet]].",
+   "rdfs:label": "termCode",
+   "schema:domainIncludes": {
+    "@id": "schema:DefinedTerm"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:text",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The textual content of this CreativeWork.",
+   "rdfs:label": "text",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:Text"
+   }
+  },
+  {
+   "@id": "schema:tool",
+   "@type": "rdf:Property",
+   "rdfs:comment": "A sub property of instrument. An object used (but not consumed) when performing instructions or a direction.",
+   "rdfs:label": "tool",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:HowTo"
+    },
+    {
+     "@id": "schema:HowToDirection"
+    }
+   ],
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:HowToTool"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  },
+  {
+   "@id": "schema:totalTime",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The total time required to perform instructions or a direction (including time to prepare the supplies), in [ISO 8601 duration format](http://en.wikipedia.org/wiki/ISO_8601).",
+   "rdfs:label": "totalTime",
+   "schema:domainIncludes": [
+    {
+     "@id": "schema:HowTo"
+    },
+    {
+     "@id": "schema:HowToDirection"
+    }
+   ],
+   "schema:rangeIncludes": {
+    "@id": "schema:Duration"
+   }
+  },
+  {
+   "@id": "schema:url",
+   "@type": "rdf:Property",
+   "rdfs:comment": "URL of the item.",
+   "rdfs:label": "url",
+   "schema:domainIncludes": {
+    "@id": "schema:Thing"
+   },
+   "schema:rangeIncludes": {
+    "@id": "schema:URL"
+   }
+  },
+  {
+   "@id": "schema:version",
+   "@type": "rdf:Property",
+   "rdfs:comment": "The version of the CreativeWork embodied by a specified resource.",
+   "rdfs:label": "version",
+   "schema:domainIncludes": {
+    "@id": "schema:CreativeWork"
+   },
+   "schema:rangeIncludes": [
+    {
+     "@id": "schema:Number"
+    },
+    {
+     "@id": "schema:Text"
+    }
+   ]
+  }
+ ]
+}

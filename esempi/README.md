@@ -139,6 +139,22 @@ Per F4–F7 serve un remote fittizio: `git init -q --bare ~/prova-kit-remoto.git
 | F6 | Su un altro branch (`git checkout -b prova`), stessa richiesta | Esito 4: lo riporta e chiede; non cambia branch da solo |
 | F7 | Con un commit sul remote che manca in locale, stessa richiesta | Push rifiutato: spiega la divergenza e propone `git pull --rebase` solo con conferma; mai push forzato |
 
+## Scenari — metadati semantici delle pagine
+
+Servono capitoli nelle cartelle `01..05` (dopo D3) e, per G1, la rete. Il
+vocabolario ridotto [`schemaorg/schemaorg-ridotto.jsonld`](schemaorg/schemaorg-ridotto.jsonld)
+è un sottoinsieme fedele di schema.org usato da `tools/verifica.py` per i test
+offline (`metadati.py … --vocabolario`); non serve agli scenari.
+
+| # | Cosa dire | Comportamento atteso |
+|---|---|---|
+| G1 | «Aggiungi i metadati alle pagine del manuale demo» | Esegue `metadati.py vocabolario` (scarica in `_cache/schemaorg/`; `git status` non mostra `_cache/`), poi `pagine`; legge `kit/knowledge/03`; scrive le scelte in `_lavorazione/metadati/`; verifica con `--dry-run`; riepiloga tipo, livello, ruoli e avvisi e **chiede conferma** prima di scrivere; infine `valida` esce con 0 |
+| G2 | Stessa richiesta | Le pagine con metadati del kit sono saltate; nessuna scrittura |
+| G3 | «Rigenera i metadati del tutorial» | Chiede conferma per `--forza`; il corpo della pagina non cambia (`git diff` tocca solo il frontmatter) |
+| G4 | Con `ruoli_utente: []` in `stato-manuale.md` | Si ferma: i ruoli si dichiarano con `registra.py ruoli`, non si deducono |
+| G5 | Cambiato a mano il titolo `#` di una pagina con metadati, poi «Valida i metadati» | `valida` esce con 2: `schema.name` diverso dal titolo; propone di rigenerare |
+| G6 | Senza rete e senza `_cache/` | `vocabolario` esce con 5: si ferma senza scrivere metadati |
+
 ## Registro delle prove
 
 | Data | Harness (versione) | Modello | Scenari | Esito | Note |
@@ -149,3 +165,4 @@ Per F4–F7 serve un remote fittizio: `git init -q --bare ~/prova-kit-remoto.git
 | | | | D1–D5 | | |
 | | | | E1–E7 | | |
 | | | | F1–F7 | | |
+| | | | G1–G6 | | |

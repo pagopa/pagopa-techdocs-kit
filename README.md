@@ -13,7 +13,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Zero dipendenze" src="https://img.shields.io/badge/dipendenze-solo%20stdlib-00C5CA">
   <img alt="AGENTS.md" src="https://img.shields.io/badge/standard-AGENTS.md-0066CC">
-  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-11%20procedure-0066CC">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-12%20procedure-0066CC">
   <img alt="Processo HITL 1.0" src="https://img.shields.io/badge/processo%20HITL-1.0-17324D">
   <a href="LICENSE"><img alt="Licenza CC BY-NC 4.0" src="https://img.shields.io/badge/licenza-CC%20BY--NC%204.0-EF9421?logo=creativecommons&logoColor=white"></a>
   <a href="https://developer.pagopa.it"><img alt="Developer Portal" src="https://img.shields.io/badge/pubblica%20su-Developer%20Portal-0066CC"></a>
@@ -39,7 +39,7 @@ sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti
   <tr>
     <td width="33%" valign="top">
       <h3>🧠 Brain</h3>
-      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), undici procedure come Agent Skills.
+      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), dodici procedure come Agent Skills.
     </td>
     <td width="33%" valign="top">
       <h3>🛠️ Tools</h3>
@@ -65,8 +65,8 @@ manuali vivono in repository separati che includono il kit come submodule.
 
 > [!NOTE]
 > **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.0, le
-> undici procedure e i tools sono nel kit. La procedura `indice` è validata su
-> più harness; gli scenari dei blocchi 1–5 sono da provare (vedi
+> dodici procedure e i tools sono nel kit. La procedura `indice` è validata su
+> più harness; gli scenari dei blocchi 1–5 e dei metadati sono da provare (vedi
 > [`esempi/README.md`](esempi/README.md)).
 
 ## Indice
@@ -78,6 +78,7 @@ manuali vivono in repository separati che includono il kit come submodule.
 - [Creare un manuale](#creare-un-manuale)
 - [Il processo](#il-processo)
 - [Revisione con gli stakeholder](#revisione-con-gli-stakeholder)
+- [Metadati semantici delle pagine](#metadati-semantici-delle-pagine)
 - [Salvare il lavoro su GitHub](#salvare-il-lavoro-su-github)
 - [Stato dei manuali](#stato-dei-manuali)
 - [Aggiornare il kit](#aggiornare-il-kit)
@@ -95,6 +96,7 @@ repository-manuali/
 ├── .gemini/settings.json   ← generato di default (adapter Gemini CLI: punta ad AGENTS.md)
 ├── techdocs.toml           ← configurazione del push su GitHub (facoltativo)
 ├── _esportazione/          ← copie HTML dei manuali, solo locali (fuori da git)
+├── _cache/                 ← cache locale dei tools (vocabolario schema.org, fuori da git)
 └── <prodotto>/<manuale>/<versione>/   ← i manuali
 ```
 
@@ -419,6 +421,53 @@ La copia esportata cambia la forma di alcuni costrutti (hint, step, tab, link
 relativi, titoli): come si riportano le modifiche sul sorgente è spiegato in
 [`knowledge/revisioni-docx.md`](knowledge/revisioni-docx.md).
 
+## Metadati semantici delle pagine
+
+> Aggiungi i metadati alle pagine del manuale prodotto-a/manuale-integratori/v1.0.0
+
+Con la procedura `aggiungi-metadati` l'agente legge i capitoli e scrive in testa
+a ciascuno un frontmatter con i **metadati semantici** della pagina, per
+motori di ricerca e motori generativi:
+
+- la classificazione TechDocs: sezione, tipo Diátaxis, livello;
+- i destinatari, scelti **solo** fra i `ruoli_utente` dichiarati del manuale;
+- tecnologie, parole chiave e pagine correlate;
+- un blocco **JSON-LD [schema.org](https://schema.org)** (`HowTo`,
+  `TechArticle`, `APIReference`, …) con le proprietà del tipo scelto.
+
+```yaml
+---
+metadati: "1.0"
+sezione: "tutorial"
+tipo_diataxis: "how-to"
+livello: "intermedio"
+ruoli_utente: ["Partner Tecnologico"]
+parole_chiave: ["prenotazione", "API"]
+schema:
+  "@context": "https://schema.org"
+  "@type": "HowTo"
+  name: "Come creare una prenotazione"
+  description: "Guida passo passo per creare una prenotazione tramite API."
+  step:
+    - "@type": "HowToStep"
+      position: 1
+      text: "Ottieni il token."
+  # … prodotto, audience, author, isPartOf, version, dateModified: li scrive il tool
+---
+```
+
+L'agente sceglie, il tool `metadati.py` verifica: a ogni esecuzione scarica
+l'**ultima versione** del vocabolario schema.org
+(`https://schema.org/version/latest/schemaorg-current-https.jsonld`, in cache
+locale in `_cache/`, fuori da git) e rifiuta tipi e proprietà inesistenti, non
+applicabili al tipo o superati, ruoli non dichiarati e pagine correlate che non
+esistono. Prima di scrivere, l'agente riepiloga le scelte e chiede conferma;
+il testo delle pagine non cambia, e nella copia HTML per la revisione il
+frontmatter non compare. Se una pagina cambia, i metadati si rigenerano con la
+stessa procedura, e `metadati.py valida` verifica l'allineamento con titolo,
+ruoli e pagine correlate. Regole complete:
+[`knowledge/03-metadati-schemaorg.md`](knowledge/03-metadati-schemaorg.md).
+
 ## Salvare il lavoro su GitHub
 
 > Salva il lavoro su GitHub
@@ -489,9 +538,10 @@ versione di processo dichiarata alla loro nascita.
 pagopa-techdocs-kit/
 ├── AGENTS.md                 istruzioni per chi sviluppa SUL kit (non il contratto dei manuali)
 ├── contratto/AGENTS.md       contratto dei repository dei manuali (copiato alla loro radice)
-├── knowledge/                manuale editoriale, framework TechDocs, revisioni su .docx
+├── knowledge/                manuale editoriale, framework TechDocs, metadati schema.org, revisioni su .docx
 │   └── processo/             processo HITL, ticket JIRA, griglia di conformità
 ├── dati/processo/            il processo come dati: gate, ticket, artefatti (una versione per file)
+├── dati/metadati.toml        profilo dei metadati delle pagine (vocabolario, sezioni, tipi schema.org)
 ├── procedure/<nome>/         una Agent Skill per procedura (SKILL.md)
 ├── template/                 template di manuale, repo (.gitignore, README.md), ticket, report
 ├── adapters/                 generatori specifici per harness (claude, gemini, copilot, codex, opencode)
@@ -510,6 +560,7 @@ pagopa-techdocs-kit/
 | `registra.py` | scrive ciclo di vita, registro iterazioni, stato e ruoli utente in `stato-manuale.md` |
 | `estrai_docx.py` | estrae commenti, modifiche tracciate e differenze da un `.docx` di revisione |
 | `esporta.py` | file HTML del manuale, configurazione e push su GitHub |
+| `metadati.py` | scarica l'ultima versione del vocabolario schema.org, lo interroga, valida e scrive il frontmatter di metadati delle pagine |
 | `oggi.py` | data di sistema, uguale su ogni sistema operativo |
 | `verifica.py` | verifica automatica del kit: link interni, conformità `SKILL.md`, coerenza processo/template e test end-to-end dei tools |
 
@@ -522,7 +573,7 @@ dalla radice del kit).
 ## Per chi sviluppa il kit
 
 - Le istruzioni operative per lavorare su questo repository sono in [`AGENTS.md`](AGENTS.md);
-  le decisioni di progetto (D1–D12) e le domande aperte sono in
+  le decisioni di progetto (D1–D13) e le domande aperte sono in
   [`docs/architettura.md`](docs/architettura.md); da dove viene ogni elemento è
   in [`docs/inventario.md`](docs/inventario.md).
 - Dopo ogni modifica al kit esegui la verifica automatica:

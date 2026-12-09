@@ -1,0 +1,65 @@
+# Profilo dei metadati semantici delle pagine dei manuali.
+#
+# Letto da `tools/metadati.py` e citato dalla procedura `aggiungi-metadati`.
+# Regole e criteri di scelta: `knowledge/03-metadati-schemaorg.md`.
+#
+# `profilo` si scrive nel frontmatter di ogni pagina (`metadati: "<profilo>"`):
+# un cambiamento non retrocompatibile dei campi è un nuovo profilo.
+
+profilo = "1.0"
+
+[vocabolario]
+# L'ultima versione del vocabolario schema.org è sempre a questo indirizzo: il
+# tool la riscarica a ogni `metadati.py vocabolario` (con ETag, quindi senza
+# trasferimento se non è cambiata) e la conserva in una cache locale del
+# repository dei manuali, esclusa da git.
+url = "https://schema.org/version/latest/schemaorg-current-https.jsonld"
+cache = "_cache/schemaorg"
+# Ogni @type della pagina deve discendere da questa classe: una pagina di
+# manuale è un'opera (CreativeWork); servizi, API e prodotti ne sono l'oggetto
+# (`about`, `mainEntity`), non il tipo.
+radice_tipi = "CreativeWork"
+
+[fissi]
+# Valori deterministici: li scrive il tool, mai il modello.
+contesto = "https://schema.org"
+lingua = "it"
+organizzazione = "PagoPA S.p.A."
+organizzazione_url = "https://www.pagopa.it"
+
+[livelli]
+# livello nel frontmatter → `proficiencyLevel` di schema.org (solo per i tipi
+# che discendono da TechArticle, gli unici che hanno la proprietà).
+principiante = "Beginner"
+intermedio = "Intermediate"
+avanzato = "Expert"
+
+# Una voce per sezione del manuale (cartella `01..05`): il nome nel
+# frontmatter, i tipi Diátaxis ammessi (il primo è quello predefinito, e se
+# ce n'è uno solo il tool lo scrive da sé) e i tipi schema.org consigliati,
+# nell'ordine di preferenza. Un tipo non consigliato è ammesso con un avviso.
+
+[sezioni.01-per-iniziare]
+nome = "per-iniziare"
+diataxis = ["explanation", "how-to"]
+tipi = ["TechArticle", "HowTo"]
+
+[sezioni.02-tutorial]
+nome = "tutorial"
+diataxis = ["how-to"]
+tipi = ["HowTo", "TechArticle"]
+
+[sezioni.03-riferimenti-tecnici]
+nome = "riferimenti-tecnici"
+diataxis = ["reference"]
+tipi = ["APIReference", "TechArticle", "DefinedTermSet"]
+
+[sezioni.04-riferimenti-normativi]
+nome = "riferimenti-normativi"
+diataxis = ["reference"]
+tipi = ["TechArticle"]
+
+[sezioni.05-casi-duso]
+nome = "casi-duso"
+diataxis = ["tutorial"]
+tipi = ["HowTo", "LearningResource", "TechArticle"]

@@ -20,7 +20,7 @@ Human-in-the-Loop (HITL) e framework TechDocs:
 - **Adapters**: generatori per le harness che richiedono file dedicati oltre
   agli standard aperti `AGENTS.md` e `.agents/skills/`.
 
-Le decisioni di progetto (D1–D12) sono documentate in
+Le decisioni di progetto (D1–D13) sono documentate in
 [`docs/architettura.md`](docs/architettura.md).
 
 ## Mappa delle cartelle
@@ -28,16 +28,17 @@ Le decisioni di progetto (D1–D12) sono documentate in
 | Percorso | Ruolo |
 |---|---|
 | `contratto/AGENTS.md` | Contratto installato da `tools/installa.py` alla radice dei repo manuali |
-| `knowledge/` | Regole editoriali (`01`), framework TechDocs (`02`), revisioni `.docx`, processo HITL (`knowledge/processo/`) |
+| `knowledge/` | Regole editoriali (`01`), framework TechDocs (`02`), metadati schema.org delle pagine (`03`), revisioni `.docx`, processo HITL (`knowledge/processo/`) |
 | `dati/processo/<v>.toml` | Fonte di verità unica per stati, gate, ticket ripetibili/condizionali e artefatti attesi (D8) |
-| `procedure/<nome>/SKILL.md` | Undici Agent Skills conformi allo standard aperto |
+| `dati/metadati.toml` | Profilo dei metadati delle pagine: URL del vocabolario schema.org, sezioni → tipi consigliati, livelli, valori fissi (D13) |
+| `procedure/<nome>/SKILL.md` | Dodici Agent Skills conformi allo standard aperto |
 | `template/manuale/` | Scheletro di un nuovo manuale (`00-indice.md`, `01..05/`, `_sorgenti/`, `_lavorazione/`) |
 | `template/repo/` | File modello opzionali per il bootstrap di nuovi repo manuali (`--init` in `installa.py`) |
 | `template/ticket-jira.md` | Elenco ticket del ciclo HITL istanziato da `tools/crea.py` |
 | `template/report-conformita.md` | Scheletro del report prodotto da `valuta-conformita` |
-| `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `verifica_kit.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `oggi.py`, `verifica.py`) |
+| `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `verifica_kit.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `metadati.py`, `oggi.py`, `verifica.py`) |
 | `adapters/` | Adattatori per harness (`claude`, `gemini`, `copilot`, `codex`, `opencode`) invocati da `tools/installa.py` |
-| `esempi/` | Repository fittizio di prova (`esempi/repo-manuali-prova/`), drop `.docx` e scenari S1–F7 (`esempi/README.md`) |
+| `esempi/` | Repository fittizio di prova (`esempi/repo-manuali-prova/`), drop `.docx`, vocabolario schema.org ridotto per i test offline e scenari S1–G6 (`esempi/README.md`) |
 | `docs/` | Architettura e inventario di estrazione |
 
 ## Regole di sviluppo del kit

@@ -12,3 +12,6 @@ __pycache__/
 
 # Esportazioni HTML locali per la revisione
 _esportazione/
+
+# Cache locale dei tools (vocabolario schema.org)
+_cache/

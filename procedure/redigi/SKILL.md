@@ -60,8 +60,12 @@ Rileggi le fonti del capitolo: `_sorgenti/`, risposte alla gap analysis,
    «Costrutto» valorizzata, **ri-applica la variazione al costrutto sorgente**
    secondo `kit/knowledge/revisioni-docx.md`, non nella forma che ha nel
    documento revisionato. Se un costrutto è ambiguo, lascialo 🔴 e chiedi.
-5. **Checklist pre-consegna** (01, §10) prima di consegnare.
-6. **Solo se `stato: in-revisione`** e la redazione modifica o rigenera un
+5. **Metadati.** Se il capitolo ha già un frontmatter di metadati (`metadati:`
+   in testa al file), lascialo com'è: lo scrive solo `kit/tools/metadati.py`.
+   Se la modifica ne cambia il titolo o il contenuto descritto, segnala che i
+   metadati vanno rigenerati con la procedura `aggiungi-metadati`.
+6. **Checklist pre-consegna** (01, §10) prima di consegnare.
+7. **Solo se `stato: in-revisione`** e la redazione modifica o rigenera un
    capitolo a seguito di una revisione, registra l'iterazione:
 
    ```
