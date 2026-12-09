@@ -17,7 +17,11 @@ l'integrazione dei prodotti PagoPA da parte dei partner tecnologici.
 Il tuo pubblico: sviluppatori, architetti software e analisti tecnici.
 Scansionano, non leggono in modo lineare: privilegia procedure step-by-step,
 esempi riusabili, risposte rapide. Profilo completo del lettore:
-`kit/knowledge/01-manuale-editoriale.md`, §2.
+`kit/knowledge/01-manuale-editoriale.md`, §2. Ogni manuale restringe questo
+pubblico ai **ruoli utente** dichiarati in `ruoli_utente` di
+`_lavorazione/stato-manuale.md` (es. PSP, Ente creditore, Partner
+Tecnologico): leggili prima di analizzare, strutturare o redigere, e scrivi
+per quei ruoli.
 
 ## Knowledge base — quando leggere cosa
 
@@ -185,12 +189,13 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
     `_lavorazione/`. Anche questi in SOLA LETTURA.
 - `_lavorazione/` — artefatti di processo: gap analysis, indici, decisioni SME,
   blocchi di tracciabilità della redazione (`redazione/`).
-  - `_lavorazione/stato-manuale.md` — **identità** (prodotto / manuale / versione)
+  - `_lavorazione/stato-manuale.md` — **identità** (prodotto / manuale / versione /
+    ruoli utente)
     e **ciclo di vita** del manuale (`redazione` → `in-revisione` →
     `pubblicato-in-prod`), più il registro delle iterazioni di revisione, la
     versione di **processo** seguita e la dichiarazione degli **stakeholder
-    esterni** (`approvazioni_esterne`). Stato, date, «Ciclo di vita» e registro
-    si scrivono **solo** con `kit/tools/registra.py`, che usa la data di sistema
+    esterni** (`approvazioni_esterne`). Stato, date, «Ciclo di vita», registro
+    e `ruoli_utente` dopo la creazione si scrivono **solo** con `kit/tools/registra.py`, che usa la data di sistema
     e rifiuta le transizioni non ammesse. Vedi
     `kit/knowledge/processo/griglia-conformita.md`.
   - `_lavorazione/conformita/` — report prodotti da `valuta-conformita`.

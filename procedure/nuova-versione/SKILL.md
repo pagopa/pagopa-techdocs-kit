@@ -30,6 +30,7 @@ Fase 1 sul delta. Il lavoro meccanico lo fa `kit/tools/crea.py`.
 | `stato-manuale.md` | nuovo: `stato: redazione`, `evoluzione_da` = versione sorgente, processo corrente del kit |
 | `ticket-jira.md` | nuovo: catena completa dal ticket 1 |
 | Epica | ereditata dalla sorgente: è del prodotto e non si duplica |
+| `ruoli_utente` | ereditati dalla sorgente, salvo che l'utente li ridichiari (`--ruolo`, ripetibile) |
 | `approvazioni_esterne` | **non** ereditate: si ri-dichiarano nel kick-off |
 
 Lo scheletro del template si crea sempre per intero; le copie dalla sorgente
@@ -54,6 +55,13 @@ file dentro la versione precedente per completarla.
    - **errore: epica non risolta** → chiedi la chiave all'utente e ripeti con
      `--epica`. Se un altro manuale dello stesso prodotto ne dichiara una,
      proponila. L'epica non si crea e non si inventa;
+   - **errore: ruoli utente non dichiarati** (la sorgente non ha
+     `ruoli_utente`) → chiedi all'utente i ruoli degli utenti del manuale e
+     ripeti con un `--ruolo` per ciascuno. Non dedurli dal prodotto o dai
+     capitoli ereditati;
+   - **avviso: ruoli diversi dalla sorgente** → è un cambio di pubblico:
+     riportalo e fallo confermare. Alla creazione il tool lo registra in
+     «Ciclo di vita»;
    - **codice 4, conferme richieste** → riporta ogni conferma all'utente con il
      suo motivo: versione nuova non maggiore della sorgente (confronto numerico
      per componente: `v1.10.0` > `v1.9.0`); sorgente non ancora
@@ -65,8 +73,8 @@ file dentro la versione precedente per completarla.
      non vengono copiate: chiedi come procedere, non rinominarle d'iniziativa.
 
 3. **Mostra all'utente l'identità risolta** e chiedi conferma: sorgente →
-   versione nuova, percorso, prefisso dei ticket, epica con la sua origine
-   (ereditata o dichiarata ora), stato della sorgente, stakeholder esterni
+   versione nuova, percorso, prefisso dei ticket, epica e ruoli utente con la
+   loro origine (ereditati o dichiarati ora), stato della sorgente, stakeholder esterni
    dichiarati dalla sorgente (come promemoria per il kick-off, non da copiare).
 
 4. **Crea**, con lo stesso comando senza `--dry-run` e con le opzioni confermate.

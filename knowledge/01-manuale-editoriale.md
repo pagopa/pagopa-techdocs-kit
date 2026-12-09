@@ -33,6 +33,13 @@ l'integrazione** dei loro sistemi con le piattaforme PagoPA:
 Sviluppatori, architetti software e analisti tecnici di partner tecnologici e
 service provider.
 
+Ogni manuale restringe questo profilo ai **ruoli utente** dichiarati alla sua
+creazione (`ruoli_utente` in `_lavorazione/stato-manuale.md`): ad esempio PSP,
+Service provider del creditore o del debitore, Erogatore, Fruitore, Ente
+creditore, Partner Tecnologico. Scrivi per quei ruoli: se un contenuto vale
+solo per alcuni, dichiaralo esplicitamente; se un contenuto serve a un ruolo
+non dichiarato, segnalalo come gap invece di estendere il pubblico.
+
 | Dimensione | Caratteristica | Conseguenza editoriale |
 | --- | --- | --- |
 | Competenze | Solido background tecnico | Non spiegare l'ovvio (HTTP, JSON, REST); definisci solo ciò che è specifico di PagoPA |

@@ -71,6 +71,14 @@ in F0**, non dedotta in corsa.
 
 * **Attori**: Product PM (A), SME (R), HTV (C).  
 * **Azione**: Fornitura e certificazione dei materiali tecnici di base.
+* **Dichiarazione dei ruoli degli utenti**: con l'identità del manuale
+  (prodotto, manuale, versione, epica) si dichiarano i **ruoli dei lettori** a
+  cui il manuale si rivolge (es. PSP, Ente creditore, Erogatore, Fruitore,
+  Partner Tecnologico). Sono registrati nel frontmatter di
+  `_lavorazione/stato-manuale.md` (`ruoli_utente`) alla creazione del manuale
+  e orientano gap analysis, indice e redazione. Sono **dichiarati, mai
+  dedotti**. Il Questionario di Contesto può confermarli o cambiarli: il cambio
+  si registra prima della Fase 1, ed è tracciato in «Ciclo di vita».
 * **Dichiarazione degli stakeholder esterni**: in questa fase il Product PM
   dichiara se il manuale richiede l'approvazione di **enti terzi** e quali. La
   dichiarazione è registrata nel frontmatter di

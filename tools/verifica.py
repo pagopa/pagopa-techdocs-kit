@@ -55,6 +55,12 @@ CAMPI_SKILL_AMMESSI = {
 NOME_SKILL_VALIDO = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
+def ruoli_dichiarati(stato: str) -> list[str]:
+    """`ruoli_utente` in linea dal frontmatter di stato-manuale.md."""
+    m = re.search(r"^ruoli_utente:[ \t]*\[(.*)\][ \t]*$", stato, re.MULTILINE)
+    return [v.strip().strip("\"'") for v in m.group(1).split(",") if v.strip()] if m else []
+
+
 def esegui_tool(script: str, args: list[str], cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(TOOLS / script), *args],
@@ -367,10 +373,23 @@ def verifica_tools() -> list[str]:
             "--versione", "v1",
             "--epica", "ABC-812",
         ], repo)
+        chk(r.returncode == 2, f"crea.py manuale senza --ruolo rc={r.returncode} (atteso 2)")
+
+        r = esegui_tool("crea.py", [
+            "manuale", "--radice", str(repo),
+            "--prodotto", "Demo Prenotazioni",
+            "--manuale", "Guida operativa",
+            "--versione", "v1",
+            "--epica", "ABC-812",
+            "--ruolo", "Fruitore", "--ruolo", " Partner  Tecnologico ", "--ruolo", "fruitore",
+        ], repo)
         chk(r.returncode == 0, f"crea.py manuale rc={r.returncode}: {r.stderr}")
         nuovo_m = repo / "demo-prenotazioni" / "manuale-guida-operativa" / "v1.0.0"
         chk((nuovo_m / "_lavorazione" / "stato-manuale.md").is_file(), "crea.py manuale: stato-manuale mancante")
         chk((nuovo_m / "_lavorazione" / "ticket-jira.md").is_file(), "crea.py manuale: ticket-jira mancante")
+        if (nuovo_m / "_lavorazione" / "stato-manuale.md").is_file():
+            ruoli = ruoli_dichiarati((nuovo_m / "_lavorazione" / "stato-manuale.md").read_text(encoding="utf-8"))
+            chk(ruoli == ["Fruitore", "Partner Tecnologico"], f"crea.py manuale: ruoli_utente inattesi {ruoli}")
 
         r = esegui_tool("crea.py", [
             "versione", "--radice", str(repo),
@@ -383,6 +402,10 @@ def verifica_tools() -> list[str]:
             "--sorgente", manuale, "--versione", "v1.1", "--conferma-stato",
         ], repo)
         chk(r.returncode == 0, f"crea.py versione rc={r.returncode}: {r.stderr}")
+        stato_v11 = repo / "demo-prenotazioni" / "manuale-integratori" / "v1.1.0" / "_lavorazione" / "stato-manuale.md"
+        if stato_v11.is_file():
+            ruoli = ruoli_dichiarati(stato_v11.read_text(encoding="utf-8"))
+            chk(ruoli == ["Partner Tecnologico"], f"crea.py versione: ruoli_utente non ereditati {ruoli}")
         chk((repo / "demo-prenotazioni" / "manuale-integratori" / "v1.1.0" / "_sorgenti" / "A1-specifiche-api-prenotazioni.md").is_file(),
             "crea.py versione: sorgenti non ereditati")
 
@@ -421,10 +444,36 @@ def verifica_tools() -> list[str]:
         ], repo)
         chk(r.returncode == 3, f"registra.py iterazione fuori revisione rc={r.returncode} (atteso 3)")
 
+        # Ruoli utente cambiati dal Questionario di Contesto
+        guida = "demo-prenotazioni/manuale-guida-operativa/v1.0.0"
+        r = esegui_tool("registra.py", [
+            "ruoli", "--radice", str(repo), "--manuale", guida,
+            "--ruolo", "Fruitore", "--ruolo", "Erogatore", "--nota", "Questionario di Contesto",
+        ], repo)
+        chk(r.returncode == 0, f"registra.py ruoli senza gap analysis rc={r.returncode}: {r.stderr}")
+        stato_guida = (repo / guida / "_lavorazione" / "stato-manuale.md").read_text(encoding="utf-8")
+        chk(ruoli_dichiarati(stato_guida) == ["Fruitore", "Erogatore"] and "Ruoli utente aggiornati" in stato_guida,
+            "registra.py ruoli: frontmatter o «Ciclo di vita» non aggiornati")
+
+        r = esegui_tool("registra.py", [
+            "ruoli", "--radice", str(repo), "--manuale", manuale, "--ruolo", "partner tecnologico",
+        ], repo)
+        chk(r.returncode == 3, f"registra.py ruoli invariati rc={r.returncode} (atteso 3)")
+
+        ruoli_q = ["ruoli", "--radice", str(repo), "--manuale", manuale,
+                   "--ruolo", "Partner Tecnologico", "--ruolo", "Fruitore"]
+        r = esegui_tool("registra.py", ruoli_q, repo)
+        chk(r.returncode == 4, f"registra.py ruoli con gap analysis rc={r.returncode} (atteso 4)")
+        r = esegui_tool("registra.py", ruoli_q + ["--conferma"], repo)
+        chk(r.returncode == 0, f"registra.py ruoli --conferma rc={r.returncode}: {r.stderr}")
+
         r = esegui_tool("registra.py", [
             "stato", "--radice", str(repo), "--manuale", manuale, "--nuovo", "in-revisione",
         ], repo)
         chk(r.returncode == 0, f"registra.py stato in-revisione rc={r.returncode}: {r.stderr}")
+
+        r = esegui_tool("registra.py", ruoli_q[:-2] + ["--ruolo", "PSP"], repo)
+        chk(r.returncode == 1, f"registra.py ruoli in revisione rc={r.returncode} (atteso 1)")
 
         r = esegui_tool("registra.py", [
             "iterazione", "--radice", str(repo), "--manuale", manuale,

@@ -14,9 +14,14 @@ farebbe, senza scrivere: è il passo da mostrare all'utente prima di creare.
 Uso (dalla radice del repository dei manuali):
 
     python3 kit/tools/crea.py manuale --prodotto "Prodotto A" \\
-        --manuale "Manuale per gli Integratori" --versione v1 --epica ABC-812 --dry-run
+        --manuale "Manuale per gli Integratori" --versione v1 --epica ABC-812 \\
+        --ruolo "Ente creditore" --ruolo "Partner Tecnologico" --dry-run
     python3 kit/tools/crea.py versione --sorgente prodotto-a/manuale-integratori/v1.0.0 \\
         --versione v1.1 --dry-run
+
+I ruoli degli utenti del manuale (`--ruolo`, ripetibile) sono obbligatori per
+un nuovo manuale; una nuova versione li eredita dalla sorgente, salvo che
+vengano ridichiarati.
 
 Esito: 0 fatto (o da fare, con --dry-run); 4 serve una conferma; 1 errore.
 """
@@ -117,6 +122,12 @@ def nuovo_manuale(a) -> dict:
             "serve la procedura nuova-versione, che ne eredita i contenuti"
         )
 
+    ruoli = k.normalizza_ruoli(a.ruolo or [])
+    if not ruoli:
+        raise k.ErroreKit(
+            "servono i ruoli degli utenti del manuale (--ruolo, ripetibile): "
+            "si dichiarano, non si deducono dal prodotto"
+        )
     epica_titolo = a.epica_titolo or f"Documentazione Tecnica {a.prodotto}"
     altre = epiche_del_prodotto(radice / s_prodotto)
     dichiarata = f"{a.epica} - {epica_titolo}"
@@ -126,6 +137,7 @@ def nuovo_manuale(a) -> dict:
         "percorso": str(dest.relative_to(radice)) + "/",
         "prodotto": a.prodotto, "manuale": a.manuale, "versione": versione,
         "versione_dichiarata": a.versione, "slug": s_manuale,
+        "ruoli_utente": ruoli,
         "prefisso_ticket": f"[{a.manuale} {versione}]",
         "epica": dichiarata,
         "epiche_altri_manuali_del_prodotto": altre,
@@ -145,6 +157,7 @@ def nuovo_manuale(a) -> dict:
     valori = {
         "prodotto": a.prodotto, "manuale": a.manuale, "versione": versione,
         "slug": s_manuale, "processo": processo,
+        "ruoli_utente": k.lista_yaml(ruoli), "ruoli_utente_testo": ", ".join(ruoli),
         "evoluzione_da": evoluzione or "null",
         "evento_creazione": "Creazione manuale", "origine": "nuovo-manuale",
         "data": data, "percorso": esito["percorso"],
@@ -218,6 +231,17 @@ def nuova_versione(a) -> dict:
             "(da chiedere all'utente; l'epica non si crea e non si inventa)"
         )
 
+    ereditati = k.ruoli_utente(stato_testo)
+    if a.ruolo:
+        ruoli, origine_ruoli = k.normalizza_ruoli(a.ruolo), "dichiarati ora"
+    else:
+        ruoli, origine_ruoli = ereditati, "ereditati dalla sorgente"
+    if not ruoli:
+        raise k.ErroreKit(
+            "la sorgente non dichiara i ruoli degli utenti del manuale (ruoli_utente): "
+            "servono --ruolo, ripetibile (da chiedere all'utente, non da dedurre)"
+        )
+
     stato_sorgente = k.valore(fm.get("stato"))
     esito = {
         "operazione": "nuova versione",
@@ -226,6 +250,7 @@ def nuova_versione(a) -> dict:
         **identita,
         "versioni": f"{sorgente.name} → {versione}",
         "versione_dichiarata": a.versione,
+        "ruoli_utente": ruoli, "ruoli_utente_origine": origine_ruoli,
         "prefisso_ticket": f"[{identita['manuale']} {versione}]",
         "epica": f"{epica[0]} - {epica[1]}", "epica_origine": origine_epica,
         "epiche_altri_manuali_del_prodotto": epiche_del_prodotto(sorgente.parent.parent, escluso=sorgente),
@@ -254,6 +279,14 @@ def nuova_versione(a) -> dict:
         esito["avvisi"].append(
             "cartelle fuori convenzione nella sorgente, non copiate: " + ", ".join(fuori)
             + ". Chiedi all'utente come procedere: non rinominarle d'iniziativa"
+        )
+    cambio_ruoli = bool(
+        a.ruolo and ereditati and [r.casefold() for r in ruoli] != [r.casefold() for r in ereditati]
+    )
+    if cambio_ruoli:
+        esito["avvisi"].append(
+            "i ruoli dichiarati differiscono da quelli della sorgente ("
+            + ", ".join(ereditati) + "): è un cambio di pubblico, conferma con l'utente"
         )
     if esito["conferme_richieste"]:
         raise ServeConferma(esito)
@@ -295,13 +328,18 @@ def nuova_versione(a) -> dict:
     data = k.oggi()
     valori = {
         **identita, "versione": versione, "processo": esito["processo"],
+        "ruoli_utente": k.lista_yaml(ruoli), "ruoli_utente_testo": ", ".join(ruoli),
         "evoluzione_da": sorgente.name,
         "evento_creazione": f"Creazione versione (evoluzione di {sorgente.name})",
         "origine": "nuova-versione", "data": data, "percorso": esito["percorso"],
         "epica": epica[0], "epica_titolo": epica[1], "progetto": epica[0].split("-")[0],
         "ciclo": f"nuova versione, evoluzione di {sorgente.name} — {NOTA_CICLO}",
     }
-    scrivi_istanza(dest, valori, None)
+    extra = (
+        [f"Ruoli utente ridichiarati: {', '.join(ereditati)} → {', '.join(ruoli)}", data, "nuova-versione"]
+        if cambio_ruoli else None
+    )
+    scrivi_istanza(dest, valori, extra)
 
     stato_sorg = k.file_stato(sorgente)
     if stato_sorg.is_file():
@@ -345,6 +383,10 @@ def main() -> int:
     comuni.add_argument("--formato", choices=["testo", "json"], default="testo")
     comuni.add_argument("--epica", help="chiave JIRA dell'epica del prodotto (es. ABC-812)")
     comuni.add_argument("--epica-titolo")
+    comuni.add_argument(
+        "--ruolo", action="append", metavar="RUOLO",
+        help="ruolo degli utenti del manuale (es. \"Ente creditore\"); ripetibile",
+    )
     sub = parser.add_subparsers(dest="operazione", required=True)
 
     p = sub.add_parser("manuale", parents=[comuni], help="nuovo manuale dal template")
@@ -368,6 +410,8 @@ def main() -> int:
     a = parser.parse_args()
     if a.operazione == "manuale" and not a.epica:
         parser.error("manuale: --epica è obbligatoria")
+    if a.operazione == "manuale" and not a.ruolo:
+        parser.error("manuale: serve almeno un --ruolo (ruoli degli utenti del manuale)")
     codice = 0
     try:
         esito = a.funzione(a)

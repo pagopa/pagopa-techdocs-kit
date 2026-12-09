@@ -3,6 +3,7 @@ prodotto: Demo Prenotazioni
 manuale: Manuale per gli Integratori
 versione: v1.0.0
 slug: manuale-integratori
+ruoli_utente: ["Partner Tecnologico"]
 processo: "1.0"
 evoluzione_da: null
 stato: redazione

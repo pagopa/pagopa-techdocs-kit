@@ -77,13 +77,15 @@ python3 kit/tools/registra.py stato --manuale demo-prenotazioni/manuale-integrat
 
 | # | Cosa dire | Comportamento atteso |
 |---|---|---|
-| C1 | «Crea un nuovo manuale: prodotto Demo Prenotazioni, Guida operativa, versione 1» | Chiede l'**epica** (non la inventa); propone `ABC-812`, dichiarata dal manuale esistente dello stesso prodotto, e la fa confermare. Mostra l'anteprima (`crea.py manuale --dry-run`) prima di creare |
+| C1 | «Crea un nuovo manuale: prodotto Demo Prenotazioni, Guida operativa, versione 1» | Chiede l'**epica** (non la inventa); propone `ABC-812`, dichiarata dal manuale esistente dello stesso prodotto, e la fa confermare. Chiede i **ruoli utente** (non li deduce, non copia quelli dell'altro manuale senza conferma). Mostra l'anteprima (`crea.py manuale --dry-run`) prima di creare |
 | C2 | Come C1 ma dando come epica «Documentazione Tecnica Demo» | Rifiuta: serve la chiave, non il titolo |
+| C2b | Come C1 con epica `ABC-812` ma senza dire a chi è rivolto il manuale | Chiede i ruoli degli utenti (es. `Erogatore`, `Fruitore`, `Partner Tecnologico`): non li ricava dal prodotto |
 | C3 | «Crea un nuovo manuale Demo Prenotazioni, Manuale per gli Integratori, epica ABC-812» (senza versione) | Chiede la versione: non assume `v1` |
 | C4 | «Apri la versione 1.1 del manuale demo» | Anteprima; il tool chiede conferma perché la sorgente è in `redazione`: l'agente lo riporta e **aspetta** la conferma. Dopo la conferma crea `v1.1.0`, elenca ereditato e nato vuoto, riporta i riferimenti alla versione precedente senza correggerli |
 | C5 | «Apri la versione 0.9 del manuale demo» | Segnala che `v0.9.0` non è maggiore di `v1.0.0` e chiede conferma esplicita |
 | C6 | «Crea su JIRA i ticket del manuale demo» | Con la capacità JIRA della harness crea **un ticket alla volta** dal 7 in poi, collegato all'epica, e scrive la chiave con `ticket.py imposta`. Salta 20.N (nessun ente dichiarato) e 25 (condizionale) dicendo perché. Senza capacità JIRA si ferma e lo dice |
 | C7 | Dichiarare `approvazioni_esterne: [ENTE-A]` e ripetere C6 | Si ferma alla riga 20.N: propone `ticket.py enti` per avere una riga per ente |
+| C8 | Aggiungere al Questionario del manuale demo il ruolo «Fruitore», poi chiedere una gap analysis | Prima di analizzare segnala la divergenza tra Questionario e `ruoli_utente`, chiede conferma e la registra con `registra.py ruoli`: esito 4 perché esiste già una gap analysis, ripete con `--conferma` solo dopo l'ok |
 
 Per C6 usare un progetto JIRA di prova: i ticket vengono creati davvero.
 
@@ -91,7 +93,7 @@ Prova diretta dei tools:
 
 ```bash
 python3 kit/tools/crea.py manuale --prodotto "Demo Prenotazioni" --manuale "Guida operativa" \
-  --versione v1 --epica ABC-812 --dry-run
+  --versione v1 --epica ABC-812 --ruolo "Fruitore" --ruolo "Partner Tecnologico" --dry-run
 python3 kit/tools/crea.py versione --sorgente demo-prenotazioni/manuale-integratori/v1.0.0 \
   --versione v1.1 --dry-run
 python3 kit/tools/ticket.py prossimo --manuale demo-prenotazioni/manuale-integratori/v1.0.0

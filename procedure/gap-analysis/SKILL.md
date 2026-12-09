@@ -24,6 +24,21 @@ nulla nei capitoli.
    `revisioni/`). Se è vuota, fermati: la Fase 1 parte dal materiale grezzo.
 3. Il **Questionario di Contesto** non è obbligatorio: se manca, la sua assenza
    è la **prima domanda** della gap analysis (01, §4.1).
+4. **Ruoli utente coerenti.** Confronta `ruoli_utente` di
+   `_lavorazione/stato-manuale.md` con il pubblico indicato nel Questionario.
+   Se divergono (ruoli aggiunti, tolti o rinominati), fermati e mostra
+   all'utente le due liste: il Questionario può cambiare i ruoli, ma il cambio
+   lo decide l'umano. Se lo conferma, registralo prima di analizzare:
+
+   ```
+   python3 kit/tools/registra.py ruoli --manuale <…> --ruolo "<ruolo 1>" \
+       --ruolo "<ruolo 2>" --nota "Questionario di Contesto"
+   ```
+
+   Esito `4` (esiste già una gap analysis, che il cambio rende da rivedere):
+   riportalo e ripeti con `--conferma` solo dopo conferma esplicita. Se
+   `ruoli_utente` manca del tutto, chiedi i ruoli all'utente: non dedurli dal
+   Questionario senza conferma.
 
 ## Prima di scrivere
 
