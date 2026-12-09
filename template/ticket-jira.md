@@ -5,6 +5,7 @@
 | **Prodotto** | {{prodotto}} |
 | **Manuale** | {{manuale}} |
 | **Versione** | {{versione}} |
+| **Ruoli utente** | {{ruoli_utente_testo}} |
 | **Percorso** | `{{percorso}}` |
 | **Prefisso ticket** | `[{{manuale}} {{versione}}]` |
 | **Epica** | `{{epica}} - {{epica_titolo}}` |
@@ -101,12 +102,17 @@ la cosa va sollevata.
 
 - **Fase:** F0 · **RACI:** R TDPM · A Product PM · C HTV, SME
 - **Descrizione:** definire l'identità del manuale (prodotto, titolo del
-  manuale, versione), pubblico, obiettivo, quali delle 5 sezioni sono in scope e
+  manuale, versione, ruoli degli utenti), obiettivo, quali delle 5 sezioni sono in scope e
   quali escluse (con motivazione), release di riferimento, attori nominali per
   ciascun ruolo, tempi delle fasi.
 - **DoD:**
   - identità decisa e scritta nel ticket: `prodotto` + `manuale` + `versione`,
     che diventano il percorso del manuale e il prefisso dei ticket;
+  - **dichiarati i ruoli degli utenti** del manuale (es. PSP, Service provider
+    del creditore, Ente creditore, Erogatore, Fruitore, Partner Tecnologico):
+    almeno uno, **dichiarati, mai dedotti** dal prodotto. Sono un input di
+    `nuovo-manuale` e finiscono nel frontmatter `ruoli_utente` di
+    `stato-manuale.md`;
   - scope delle sezioni scritto nel ticket (le sezioni escluse valgono come ⚪
     giustificato in A1, non come omissione);
   - nominati Product PM, TDPM, SME, HTV per questo manuale;
@@ -143,12 +149,17 @@ la cosa va sollevata.
 
 - **Fase:** F0 · **Riga RACI:** «F0: Fornitura Materiali Tecnici»
 - **RACI:** R Product PM · A Product PM · C SME, HTV
-- **Descrizione:** compilare il Questionario di Contesto (prodotto, pubblico,
-  obiettivi, «primo successo» atteso dall'integratore, punti critici noti). È
-  materiale strategico, non tecnico: la lente con cui l'AI interpreta i
-  sorgenti.
-- **DoD:** questionario compilato e consegnato all'HTV per il deposito in
-  `_sorgenti/`.
+- **Descrizione:** compilare il Questionario di Contesto (prodotto, pubblico e
+  ruoli degli utenti, obiettivi, «primo successo» atteso dall'integratore,
+  punti critici noti). È materiale strategico, non tecnico: la lente con cui
+  l'AI interpreta i sorgenti.
+- **DoD:**
+  - questionario compilato e consegnato all'HTV per il deposito in
+    `_sorgenti/`;
+  - **ruoli degli utenti confermati o aggiornati** rispetto a quelli dichiarati
+    alla creazione del manuale: se il questionario li cambia (ruoli aggiunti,
+    tolti o rinominati), `ruoli_utente` di `stato-manuale.md` si aggiorna con
+    `kit/tools/registra.py ruoli`, che traccia il cambio in «Ciclo di vita».
 - **Nota:** la sua assenza è formalmente un gap (`01` §4.1) e va aperta come
   domanda in Fase 1, non aggirata.
 - **Conformità:** C1.

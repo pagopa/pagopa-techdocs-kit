@@ -242,6 +242,7 @@ def analizza(manuale: Path, radice: Path) -> dict | None:
         "processo": versione_proc,
         "stato": stato_m or None,
         "evoluzione_da": evoluta or None,
+        "ruoli_utente": k.ruoli_utente(stato_testo),
         "conclusi": len(conclusi),
         "totale": len(ticket),
         "in_lavorazione": len(aperti),
@@ -263,7 +264,10 @@ def in_testo(esiti: list[dict]) -> str:
             f" · ticket conclusi {e['conclusi']}/{e['totale']}, "
             f"in lavorazione {e['in_lavorazione']}{ann}"
         )
-        righe = [testa] + [f"⚠️ {a}" for a in e["avvisi"]]
+        righe = [testa]
+        if e["ruoli_utente"]:
+            righe.append(f"Ruoli utente: {', '.join(e['ruoli_utente'])}")
+        righe += [f"⚠️ {a}" for a in e["avvisi"]]
         righe += [f"- {v['simbolo']} {v['testo']}" for v in e["voci"]]
         blocchi.append("\n".join(righe))
     return "\n\n".join(blocchi)

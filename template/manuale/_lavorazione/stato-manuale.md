@@ -3,6 +3,7 @@ prodotto: {{prodotto}}
 manuale: {{manuale}}
 versione: {{versione}}
 slug: {{slug}}
+ruoli_utente: {{ruoli_utente}}
 processo: "{{processo}}"
 evoluzione_da: {{evoluzione_da}}
 stato: redazione
@@ -22,6 +23,18 @@ approvazioni_esterne: []
 > manuale. La `versione` è **dichiarata**, mai dedotta: si aggiorna solo con un
 > nuovo ciclo di lavorazione.
 >
+> `ruoli_utente`: i **ruoli degli utenti** a cui il manuale si rivolge (es.
+> `PSP`, `Ente creditore`, `Partner Tecnologico`, `Erogatore`, `Fruitore`). Fa
+> parte dell'identità: si **dichiara** alla nascita del manuale insieme a
+> prodotto, manuale, versione ed epica, **mai si deduce** dal prodotto o dai
+> sorgenti, e vincola il pubblico di tutte le fasi (gap analysis, indice,
+> redazione). Il **Questionario di Contesto** (ticket #03) può confermarla o
+> cambiarla: il cambio si registra con `kit/tools/registra.py ruoli`, solo in
+> `stato: redazione`, e se esiste già una gap analysis va confermato perché la
+> rende da rivedere. Una nuova versione la eredita, salvo ridichiararla
+> (`nuova-versione` traccia il cambio in «Ciclo di vita»). Sono i ruoli dei
+> **lettori**, non quelli del processo HITL (Product PM, TDPM, SME, HTV).
+>
 > `processo`: la versione del processo HITL che questo ciclo segue
 > (`kit/dati/processo/<versione>.toml`). Si scrive alla nascita del manuale e non
 > cambia a metà ciclo: un aggiornamento del kit non cambia i gate di un manuale
@@ -37,11 +50,14 @@ approvazioni_esterne: []
 > viene dalla versione precedente, invece di darli per verificati.
 >
 > Chi lo aggiorna:
-> - `nuovo-manuale` → crea il file con l'identità e `evoluzione_da: null`.
+> - `nuovo-manuale` → crea il file con l'identità (ruoli utente compresi) e
+>   `evoluzione_da: null`.
 > - `nuova-versione` → crea il file della nuova versione valorizzando
 >   `evoluzione_da`, e appende una riga di «Ciclo di vita» **anche** allo
 >   `stato-manuale.md` della versione precedente (solo quella riga: stato e
 >   frontmatter della precedente non cambiano).
+> - Questionario di Contesto con ruoli diversi → `registra.py ruoli` aggiorna
+>   `ruoli_utente` e appende una riga a «Ciclo di vita».
 > - `avvia-revisione` → `stato: in-revisione` + `avvio_revisione`.
 > - `pubblicato-in-prod` → `stato: pubblicato-in-prod` + `pubblicazione_prod`.
 > - Durante `stato: in-revisione`, ogni iterazione (`revisione`, `gap-analysis`,

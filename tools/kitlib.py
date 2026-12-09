@@ -133,22 +133,52 @@ def valore(grezzo: str | None) -> str:
     return "" if v.lower() in {"", "null", "~", "none", "n/d"} else v
 
 
-def enti_esterni(testo: str) -> list[str]:
-    """`approvazioni_esterne`: lista in linea, scalare a virgole o a trattini."""
-    m = re.search(r"^approvazioni_esterne:[ \t]*(.*)$", testo, re.MULTILINE)
+def lista_frontmatter(testo: str, chiave: str) -> list[str]:
+    """Lista del frontmatter: in linea, scalare a virgole o a trattini."""
+    m = re.search(rf"^{chiave}:[ \t]*(.*)$", testo, re.MULTILINE)
     if not m:
         return []
     inline = m.group(1).strip().strip("[]").strip()
     if inline:
-        return [e.strip() for e in inline.split(",") if e.strip()]
+        return [e.strip().strip("\"'") for e in inline.split(",") if e.strip()]
     voci = []
     for riga in testo[m.end():].splitlines():
         spoglia = riga.strip()
         if spoglia.startswith("- "):
-            voci.append(spoglia[2:].strip())
+            voci.append(spoglia[2:].strip().strip("\"'"))
         elif spoglia:
             break
     return voci
+
+
+def enti_esterni(testo: str) -> list[str]:
+    """`approvazioni_esterne`: gli stakeholder esterni dichiarati in F0."""
+    return lista_frontmatter(testo, "approvazioni_esterne")
+
+
+def ruoli_utente(testo: str) -> list[str]:
+    """`ruoli_utente`: i ruoli degli utenti del manuale, dichiarati alla nascita."""
+    return lista_frontmatter(testo, "ruoli_utente")
+
+
+def lista_yaml(voci: list[str]) -> str:
+    """Lista in linea per il frontmatter, con le voci tra virgolette."""
+    return "[" + ", ".join('"' + v.replace('"', "'") + '"' for v in voci) + "]"
+
+
+def normalizza_ruoli(dichiarati: list[str]) -> list[str]:
+    """Ruoli dichiarati: spazi ripuliti, duplicati (senza maiuscole) rimossi."""
+    visti, ruoli = set(), []
+    for r in dichiarati:
+        nome = " ".join(r.split())
+        if not nome:
+            continue
+        if any(c in nome for c in ",[]"):
+            raise ErroreKit(f"ruolo {nome!r}: virgole e parentesi quadre non sono ammesse")
+        if nome.casefold() not in visti:
+            visti.add(nome.casefold())
+            ruoli.append(nome)
+    return ruoli
 
 
 def imposta_frontmatter(testo: str, chiave: str, nuovo: str) -> str:
