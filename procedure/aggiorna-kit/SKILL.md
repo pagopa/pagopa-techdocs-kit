@@ -36,6 +36,11 @@ manuali sono allineati a `kit/`, tramite `kit/tools/verifica_kit.py` e
    ```
 
    Se l'utente ha chiesto una verifica solo locale, aggiungi `--no-fetch`.
+   Prima di lanciare il comando (e nell'eventuale descrizione dello strumento),
+   spiega brevemente all'utente che stai eseguendo una **verifica in sola
+   lettura** (`git fetch` su `kit/` e controllo di allineamento di `AGENTS.md`,
+   `.agents/skills/` e adapter) e che nessun file verrà modificato senza sua
+   conferma esplicita.
 
 2. **Interpreta l'esito** dal codice di uscita e dal JSON su standard output:
    - **esito `1`** → errore strutturale (es. `kit/` non alla radice): riportalo

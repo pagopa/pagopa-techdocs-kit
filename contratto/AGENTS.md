@@ -53,18 +53,32 @@ Tutti gli script `python3 kit/tools/...` vanno eseguiti **dalla radice del
 repository dei manuali** (oppure passando esplicitamente `--radice <percorso>`),
 mai da dentro `kit/` o dalla cartella di un singolo manuale senza `--radice`.
 
-## Aggiornamento del kit a inizio sessione
+## Verifica aggiornamenti del kit a inizio sessione
 
-A inizio sessione, esegui dalla radice del repository (a meno che l'ambiente
-non lo abbia già eseguito automaticamente tramite hook `SessionStart`):
+A inizio sessione, se l'ambiente non ha già eseguito il controllo
+automaticamente tramite hook `SessionStart`, esegui dalla radice del
+repository:
 
 ```
 python3 kit/tools/verifica_kit.py
 ```
 
-Il tool verifica con un `git fetch` in `kit/` se esiste una nuova versione del
-kit sul remoto e controlla se `AGENTS.md`, `.agents/skills/` e gli adapter
-configurati sono allineati a `kit/`.
+**Prima di eseguire il comando, spiega brevemente all'utente cosa sta per
+accadere e perché** (e inserisci la stessa sintesi nell'eventuale descrizione
+della chiamata allo strumento): nelle harness prive di hook `SessionStart`,
+l'ambiente può chiedere il permesso di avviare il comando senza altro contesto.
+Chiarisci esplicitamente che:
+
+- si tratta di una **verifica in sola lettura**, non di un aggiornamento
+  automatico;
+- il comando esegue un `git fetch` in `kit/` per controllare se sul remoto esiste
+  una nuova versione del kit e verifica se `AGENTS.md`, `.agents/skills/` e gli
+  adapter configurati sono allineati a `kit/`;
+- **nessun file viene modificato** senza conferma esplicita dell'utente (se
+  preferisce non contattare il remoto, può rifiutare o chiedere il solo
+  controllo locale `--no-fetch`).
+
+Esito della verifica:
 
 - Se segnala un **aggiornamento disponibile** o **file non allineati** (esito `2`
   o avviso dal hook `SessionStart`): **informane l'utente** mostrando la

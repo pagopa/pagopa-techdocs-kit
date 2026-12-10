@@ -507,23 +507,43 @@ segnala, non le risolve da solo.
 
 ## Aggiornare il kit
 
-Per verificare se `kit/` ha aggiornamenti remoti o se i file generati sono
-disallineati:
+Gli adapter predefiniti (`claude` e `gemini`) configurano un hook
+`SessionStart` che controlla automaticamente all'avvio se `kit/` ha
+aggiornamenti remoti o se i file generati sono disallineati; sulle altre harness
+il controllo è previsto da `AGENTS.md` (prima di lanciarlo, l'agente spiega
+all'utente che si tratta di una verifica in sola lettura con `git fetch` su
+`kit/` e che nessun file viene modificato senza conferma).
+
+### Con il comando `/aggiorna-kit` (aggiornamento guidato)
+
+> /aggiorna-kit
+
+Puoi avviare verifica e aggiornamento guidato con la procedura `aggiorna-kit`:
+usa `/aggiorna-kit` (Claude Code, GitHub Copilot CLI e OpenCode con
+`--adapter opencode`), `$aggiorna-kit` (Codex) oppure chiedilo in linguaggio
+naturale in qualunque harness («Aggiorna il kit»).
+
+La procedura:
+
+1. Esegue `kit/tools/verifica_kit.py --formato json` (supporta anche la sola
+   verifica locale senza remoto) senza modificare alcun file.
+2. Se c'è un aggiornamento o un disallineamento, mostra versione/commit attuale,
+   target disponibile, file da rigenerare e comando proposto, chiedendo
+   **conferma esplicita** prima di intervenire.
+3. Aggiorna `kit/` (`git -C kit ...`), rigenera `AGENTS.md`, `.agents/skills/` e
+   gli adapter configurati con `kit/tools/installa.py --aggiorna` (senza toccare
+   i manuali, `stato-manuale.md` né `_sorgenti/`) e verifica l'allineamento
+   finale.
+4. Ricorda quali file committare per fissare l'aggiornamento nel repository dei
+   manuali.
+
+### Da terminale
 
 ```bash
-python3 kit/tools/verifica_kit.py
-```
-
-Gli adapter predefiniti (`claude` e `gemini`) configurano anche un hook
-`SessionStart` che esegue questo controllo automaticamente all'avvio; sulle altre
-harness lo esegue l'agente secondo `AGENTS.md`, oppure puoi avviare la verifica
-e l'aggiornamento guidato con la procedura `aggiorna-kit` (es. `/aggiorna-kit`
-dove gli slash command sono supportati). Quando c'è un aggiornamento:
-
-```bash
+python3 kit/tools/verifica_kit.py          # verifica remoto e allineamento locale
 cd kit
 git fetch
-git checkout <nuova-versione>      # oppure: git pull, per seguire il ramo principale
+git checkout <nuova-versione>              # oppure: git pull, per seguire il ramo principale
 cd ..
 python3 kit/tools/installa.py --aggiorna   # rigenera AGENTS.md, .agents/skills/ e gli adapter configurati
 git add kit AGENTS.md .agents .claude .gemini

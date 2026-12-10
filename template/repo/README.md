@@ -40,9 +40,15 @@ Avvia la tua harness AI dalla radice di questo repository. L'agente legge
 
 ## Aggiornare il kit
 
-Puoi chiedere all'agente la procedura `aggiorna-kit` (o usare `/aggiorna-kit`
-nelle harness che supportano gli slash command) oppure eseguire i comandi
-direttamente:
+A inizio sessione l'ambiente (tramite hook `SessionStart` su Claude/Gemini,
+oppure su iniziativa dell'agente secondo `AGENTS.md` sulle altre harness come
+Copilot o OpenCode) può eseguire `kit/tools/verifica_kit.py` per controllare con
+un `git fetch` in sola lettura se esistono nuove versioni di `kit/` o file
+disallineati: **non modifica nulla** senza tua conferma esplicita.
+
+Per avviare verifica e aggiornamento guidato puoi chiedere la procedura
+`aggiorna-kit` (o usare `/aggiorna-kit` nelle harness che supportano gli slash
+command) oppure eseguire i comandi direttamente:
 
 ```bash
 python3 kit/tools/verifica_kit.py
